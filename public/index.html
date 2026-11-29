@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="sw"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111612"><link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Mikeka ya michezo kila siku."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Earth Prediction"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Earth Prediction</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#eaf1ff"><link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Mikeka ya michezo kila siku."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Earth Prediction"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Earth Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1410;--sf:#18201a;--sf2:#202a22;--ln:#2c382e;--tx:#eef0e8;--mu:#8d9a8b;--ac:#f2a33a;--won:#5fbf7f;--lost:#e5645a;--stub:96px;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
@@ -247,6 +247,44 @@ table.gh tr:last-child td{border-bottom:0}
 table.gh tr.tot td{background:var(--sf2);font-weight:700}
 .dt .more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--ac);font-size:13px;font-weight:600;text-decoration:none}
 .dt .more svg{width:15px;height:15px}
+/* ===== MWONEKANO MPYA: light, pastel, kadi kubwa za mviringo ===== */
+:root{--bg:#e9f1fc;--sf:#fff;--sf2:#eef3fc;--ln:#dbe4f4;--tx:#0c1b44;--mu:#667392;--ac:#2563eb;--won:#16a34a;--lost:#e0443a;--navy:#0b1f6b;--gold:#ffd23f;--fd:"Plus Jakarta Sans",system-ui,sans-serif;--sh:0 14px 30px -18px rgba(24,56,140,.4);color-scheme:light}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:linear-gradient(180deg,#eaf1ff 0,#e6f6ec 100%) fixed;color:var(--tx)}
+h1{font-size:26px;font-weight:800}h2{font-size:19px;font-weight:800}.num{font-weight:800}
+#top{padding-bottom:4px}.brand{font:800 20px var(--fd);letter-spacing:0;color:var(--navy)}
+.brand img{width:40px;height:40px;border-radius:13px;box-shadow:0 8px 18px -8px rgba(37,99,235,.6)}
+.bal{background:#fff;border:0;box-shadow:0 6px 16px -8px rgba(15,40,120,.35);color:var(--navy);font-weight:700}
+.hero{border-radius:28px;background:radial-gradient(300px 200px at 100% 0,rgba(120,180,255,.5),transparent 70%),linear-gradient(135deg,#0a2490,#2563eb 70%,#3b8bff);border:0;box-shadow:0 20px 36px -20px rgba(37,99,235,.8);--tx:#fff;--mu:rgba(255,255,255,.78);color:#fff}
+.hero .rate{color:var(--gold);font-size:54px;font-weight:800}.hero .ring .bg{stroke:rgba(255,255,255,.18)}.hero .formrow{border-top-color:rgba(255,255,255,.2)}
+.wallet{display:flex;align-items:center;gap:12px;padding:16px;margin-bottom:14px;border-radius:28px;background:linear-gradient(135deg,#0a2490,#2563eb);color:#fff;text-decoration:none;box-shadow:0 18px 34px -18px rgba(37,99,235,.75)}
+.wallet .coin{width:54px;height:54px;flex:none}.wallet small{display:block;font-size:13px;opacity:.85}.wallet b{font-size:34px;line-height:1.05;color:var(--gold)}
+.wallet .wbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--gold);color:var(--gold);border-radius:99px;padding:9px 13px;font-weight:700;font-size:13px;white-space:nowrap}.wallet .wbtn svg{width:15px;height:15px}
+.rail .wallet{margin-top:0}
+.feat{border-radius:28px;background:linear-gradient(160deg,#fff3e4,#ffe3c8);border:1px solid #f6d6b2;box-shadow:var(--sh)}
+.feat .fo b{color:#ea580c;font-size:36px;font-weight:800}.feat .go button{background:#fdd835;color:var(--navy);border-radius:99px;box-shadow:0 10px 20px -10px #e0b000;font-weight:800}
+.chip{background:#fff;border:0;box-shadow:0 4px 12px -8px rgba(15,40,120,.4);color:var(--mu);font-weight:700}
+.chip.on{background:var(--navy);color:#fff}.chip .n{background:rgba(12,27,68,.08)}.chip.on .n{background:rgba(255,255,255,.22)}
+.slip{border-radius:26px;background:linear-gradient(160deg,#fff,#e3ecff);border:1px solid #cfdcfb;box-shadow:var(--sh)}
+.slip::before,.slip::after{display:none}.slip h3{font:800 18px/1.15 var(--fd)}
+.slip.won{background:linear-gradient(160deg,#fff,#d9f5e4);border-color:#b8e8c9}.slip.lost{background:linear-gradient(160deg,#fff,#fde3df);border-color:#f5c3bd}.slip.locked{background:linear-gradient(160deg,#fff,#ffe9d3);border-color:#f6d3ad}
+.stub{border-left:2px dashed rgba(12,27,68,.15);background:transparent!important;border-radius:0 24px 24px 0}.stub .o{font:800 26px/1 var(--fd);color:var(--ac)}.slip.won .o{color:var(--won)}.slip.lost .o{color:var(--lost)}
+.slip.locked .main{background:none}.slip:hover{border-color:var(--ac)}
+.pill{background:#e6edfb;color:var(--mu);font-weight:700}.pill.won{background:#d6f5e1;color:#15803d}.pill.lost{background:#fde1de;color:#c0352b}.pill.free,.lockrow .cp{background:#fff0c7;color:#a16207}
+.match,.tile,.lock,.seg{border:0;border-radius:22px;box-shadow:0 8px 22px -16px rgba(15,40,120,.45)}.tile.on{box-shadow:0 0 0 2px var(--ac);background:#e8efff}
+.seg button.on{background:var(--navy);color:#fff;box-shadow:none}
+input,select,textarea{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+button{background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 20px -12px rgba(37,99,235,.9)}
+button.ghost{background:#fff;color:var(--tx);border:1px solid var(--ln);box-shadow:none}button.bad{background:#fde1de;color:#c0352b;box-shadow:none}
+.balcard{padding:18px 22px;border-radius:28px;background:linear-gradient(135deg,#0a2490,#2563eb);color:#fff;box-shadow:0 18px 34px -18px rgba(37,99,235,.75)}.balcard .num{color:var(--gold);font-size:44px}.balcard .muted{color:rgba(255,255,255,.85)}.balcard .coin{width:54px;height:54px}
+table.gh tbody tr:nth-child(even) td{background:rgba(37,99,235,.04)}.dt{border-radius:0 0 24px 24px}
+@media(max-width:899px){
+ main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+ nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;border:0;border-radius:36px;background:rgba(255,255,255,.97);box-shadow:0 18px 40px -14px rgba(15,40,120,.45);align-items:center;gap:2px}
+ nav a{padding:8px 4px;border-radius:28px;color:#4d5b7c;font-size:11px;font-weight:700}nav a::before{display:none}
+ nav a.on{background:var(--navy);color:#fff}nav a.on svg{transform:none}
+ nav a.cn{flex:0 0 66px;width:66px;height:66px;margin-top:-34px;padding:0;gap:0;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 12px 24px -8px rgba(37,99,235,.7),0 0 0 6px #fff}
+ nav a.cn.on{background:linear-gradient(145deg,#0b1f6b,#2563eb)}nav a.cn svg{width:28px;height:28px}nav a.cn span{font-size:10px}
+}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script>
@@ -278,7 +316,8 @@ function setNav(){const h=location.hash||"#/";
   const on=href=>h===href||(href==="#/"&&h.startsWith("#/tip/"));
   const a=(href,ic,t,x="")=>`<a href="${href}" class="${on(href)?"on":""}" ${on(href)?'aria-current="page"':""}>${IC[ic]}<span>${t}${x}</span></a>`;
   const bal=(me?`<a class="bal" href="#/coins">${COIN} <b>${me.coins}</b></a>`:"");
-  $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">Prediction</div>`+a("#/","home","Mikeka")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+a(me?"#/coins":"#/login","coin","Coins")+bal;
+  const cn=`<a href="${me?"#/coins":"#/login"}" class="cn ${on("#/coins")?"on":""}" aria-label="Coins">${IC.coin}<span>Coins</span></a>`;
+  $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">Prediction</div>`+a("#/","home","Mikeka")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+cn+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+bal;
   $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">Prediction</div>`+bal}
 async function route(){
   busy();scrollTo(0,0);
@@ -312,6 +351,7 @@ const feat=tips=>{const t=tips.find(x=>x.result==="pending"&&!x.locked)||tips.fi
   const k=nextKick(t),today=new Date(t.tip_date).toDateString()===new Date().toDateString();
   return `<div class="feat in" style="--i:1" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="location.hash='#/tip/${t.id}'"><div><span class="live"><i></i>${today?"Mkeka wa leo":"Mkeka mpya"}</span><h2>${esc(t.title)}</h2><div class="muted">Mechi ${t.match_count}${k?" · "+rel(k):""}${t.locked?" · imefungwa":""}</div></div>
   <div class="fo"><small>TOTAL ODDS</small><b>${t.total_odds.toFixed(2)}</b></div><div class="go"><button type="button">${t.locked?"Fungua mkeka":"Tazama mkeka"} ${IC.arrow}</button></div></div>`};
+const wallet=()=>me?`<a class="wallet in" href="#/coins" style="--i:1">${COIN}<div><small>Salio Lako</small><b class="num">${me.coins}</b></div><span class="wbtn">Ongeza Salio ${IC.arrow}</span></a>`:"";
 const slip=(t,i=0)=>{const ms=t.matches||[],m=ms[0],rs=t.result==="won"||t.result==="lost"?t.result:"",k=nextKick(t);
   const legs=ms.length?ms.map(x=>`<i class="${x.result}"></i>`).join(""):Array(Math.min(t.match_count,8)).fill("<i></i>").join("");
   const lg=[...new Set(ms.map(x=>x.league).filter(Boolean))];
@@ -332,7 +372,7 @@ function drawFeed(){
   +(shown.length?shown.map(slip).join(""):`<div class="empty">${IC.ball}<div>Hakuna mikeka hapa bado.</div></div>`)+`</div>`;
   app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;drawFeed()})}
 function renderHome(anim){
-  app.innerHTML=`<div class="home"><div class="rail">${hero(home.st,anim)}${feat(home.tips)}</div><div class="feed" id="feed"></div></div>`;
+  app.innerHTML=`<div class="home"><div class="rail">${hero(home.st,anim)}${wallet()}${feat(home.tips)}</div><div class="feed" id="feed"></div></div>`;
   drawFeed();if(anim)countUp()}
 async function listView(){const [{tips},st]=await Promise.all([api("/tips"),api("/stats")]);home={tips,st};renderHome(true)}
 
