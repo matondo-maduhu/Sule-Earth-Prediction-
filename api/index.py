@@ -9,12 +9,19 @@ from werkzeug.exceptions import HTTPException
 app = Flask(__name__)
 
 class _FixPath:
-    # Vercel inaweza kukata "/api" kwenye path; hii inairudisha ili njia za @app.get("/api/...") zipatikane
+    # Vercel rewrite inabadilisha path kuwa /api/index; path halisi inakuja kwenye ?__p=... (angalia vercel.json)
     def __init__(self, inner): self.inner = inner
     def __call__(self, environ, start_response):
-        p = environ.get("PATH_INFO", "") or "/"
-        if not p.startswith("/api"):
-            environ["PATH_INFO"] = "/api" + (p if p.startswith("/") else "/" + p)
+        from urllib.parse import parse_qs, urlencode
+        params = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True)
+        if "__p" in params:
+            real = params.pop("__p")[0].lstrip("/")
+            environ["PATH_INFO"] = "/api/" + real if real else "/api"
+            environ["QUERY_STRING"] = urlencode(params, doseq=True)
+        else:
+            p = environ.get("PATH_INFO", "") or "/"
+            if not p.startswith("/api"):
+                environ["PATH_INFO"] = "/api" + (p if p.startswith("/") else "/" + p)
         return self.inner(environ, start_response)
 app.wsgi_app = _FixPath(app.wsgi_app)
 SECRET = os.environ.get("JWT_SECRET", "")
