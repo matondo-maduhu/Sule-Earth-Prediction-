@@ -285,6 +285,20 @@ table.gh tbody tr:nth-child(even) td{background:rgba(37,99,235,.04)}.dt{border-r
  nav a.cn{flex:0 0 66px;width:66px;height:66px;margin-top:-34px;padding:0;gap:0;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 12px 24px -8px rgba(37,99,235,.7),0 0 0 6px #fff}
  nav a.cn.on{background:linear-gradient(145deg,#0b1f6b,#2563eb)}nav a.cn svg{width:28px;height:28px}nav a.cn span{font-size:10px}
 }
+
+/* admin: hamburger, dots 3, quick actions */
+.abar{display:flex;align-items:center;gap:10px;margin:4px 0 14px}.abar .at{flex:1;font:800 20px var(--fd);color:var(--navy)}
+.ib{width:44px;height:44px;padding:0;border-radius:14px;background:#fff;color:var(--navy);box-shadow:0 6px 16px -8px rgba(15,40,120,.4);font-size:22px;line-height:1;display:grid;place-items:center}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}.qa button{border-radius:99px;padding:9px 14px}
+.scrim{position:fixed;inset:0;background:rgba(10,25,70,.38);z-index:20}
+.drawer,.dots{position:fixed;z-index:21;background:#fff;box-shadow:0 24px 50px -14px rgba(10,30,100,.5);display:flex;flex-direction:column;gap:2px}
+.drawer{top:0;bottom:0;left:0;width:min(82vw,300px);padding:calc(18px + env(safe-area-inset-top)) 12px 18px;border-radius:0 28px 28px 0;animation:slin .2s ease-out}
+.dots{right:16px;top:calc(66px + env(safe-area-inset-top));min-width:220px;padding:8px;border-radius:20px;animation:dtin .15s ease-out}
+.scrim[hidden],.drawer[hidden],.dots[hidden]{display:none}
+.dh{font:800 17px var(--fd);color:var(--navy);padding:4px 12px 14px}
+.drawer button,.dots button{background:none;color:var(--tx);box-shadow:none;text-align:left;border-radius:14px;padding:13px 14px;font-weight:700;font-size:14px}
+.drawer button.on{background:var(--navy);color:#fff}.drawer button:not(.on):active,.dots button:active{background:#eef3fc}
+@keyframes slin{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script>
@@ -398,7 +412,7 @@ function authView(mode="login"){
   $("#sw").onclick=()=>authView(reg?"login":"register");
   $("#go").onclick=async()=>{try{
     const r=await api(reg?"/register":"/login",{method:"POST",body:{name:reg?$("#n").value:undefined,email:$("#e").value,password:$("#p").value}});
-    token=r.token;me=r.user;localStorage.setItem("t",token);location.hash="#/";route()}catch(e){toast(e.message)}}}
+    token=r.token;me=r.user;localStorage.setItem("t",token);tab="stats";location.hash=me.role==="admin"?"#/admin":"#/";route()}catch(e){toast(e.message)}}}
 
 function lockBox(t){
   let h='<div class="lock"><b>🔒 Mkeka umefungwa</b>';
@@ -487,9 +501,20 @@ const area=(a,c,id,L)=>{const {W,H,mx,n,x,y}=chartBase(a),pts=a.map((v,i)=>[x(i)
 const bars=(a,c,L)=>{const {W,H,mx,n,x}=chartBase(a),bw=24;
   return `<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="Chati ya siku 7">${a.map((v,i)=>{const h=Math.max(3,v/mx*(H-50)),by=H-24-h;return `<rect x="${(x(i)-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="5" fill="${c}" opacity="${i===n-1?1:.55}"/><text x="${x(i).toFixed(1)}" y="${(by-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${i===n-1?c:"#8d9a8b"}">${v}</text><text x="${x(i).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="9.5" fill="#8d9a8b">${L[i]}</text>`}).join("")}</svg>`};
 async function adminView(){
-  const T=[["stats","Muhtasari"],["new","Mkeka mpya"],["tips","Simamia"],["notify","Tangazo"],["orders","Oda"],["prices","Bei"],["users","Watumiaji"]];
+  const T=[["stats","📊 Muhtasari"],["new","➕ Mkeka mpya"],["tips","🗂 Simamia mikeka"],["orders","💳 Oda za malipo"],["users","👥 Watumiaji"],["prices","🏷 Bei na vifurushi"],["notify","📣 Tangazo"]],MN=T.slice(0,6);
   app.innerHTML=`<div class="ah in"><div><div class="eyebrow" style="text-transform:none;letter-spacing:.06em">Earth Prediction</div><h1>Dashibodi</h1></div><div class="muted" style="text-align:right">${new Date().toLocaleDateString("sw",{weekday:"long",day:"numeric",month:"long"})}</div></div>
-  <div class="seg" role="tablist">${T.map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?"on":""}" data-t="${k}">${v}</button>`).join("")}</div><div id="ab"></div>`;
+  <div class="abar"><button class="ib" id="hb" aria-label="Menyu">☰</button><b class="at">${(T.find(x=>x[0]===tab)||T[0])[1]}</b><button class="ib" id="dm" aria-label="Zaidi">⋮</button></div>
+  ${tab==="stats"?`<div class="qa"><button class="sm" data-t="new">➕ Mkeka mpya</button><button class="sm ghost" data-t="orders">💳 Oda</button><button class="sm ghost" data-t="tips">🗂 Mikeka</button></div>`:""}
+  <div class="scrim" id="sc" hidden></div>
+  <aside class="drawer" id="dr" hidden><b class="dh">Earth Prediction · Admin</b>${MN.map(([k,v])=>`<button data-t="${k}" class="${tab===k?"on":""}">${v}</button>`).join("")}</aside>
+  <div class="dots" id="dd" hidden><button data-a="notify">📣 Tangazo kwa wote</button><button data-a="app">📱 Tazama kama mtumiaji</button><button data-a="refresh">🔄 Onyesha upya</button><button data-a="pw">🔑 Badilisha nenosiri</button><button data-a="out">🚪 Toka</button></div>
+  <div id="ab"></div>`;
+  {const dr=$("#dr"),sc=$("#sc"),dd=$("#dd"),shut=()=>{dr.hidden=sc.hidden=dd.hidden=true};
+   $("#hb").onclick=()=>{shut();dr.hidden=sc.hidden=false};
+   $("#dm").onclick=()=>{const o=dd.hidden;shut();if(o)dd.hidden=sc.hidden=false};sc.onclick=shut;
+   dd.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const a=b.dataset.a;shut();
+     if(a==="notify"){tab="notify";adminView()}else if(a==="app")location.hash="#/";else if(a==="refresh")adminView();
+     else if(a==="pw")location.hash="#/password";else{token=null;me=null;localStorage.removeItem("t");location.hash="#/";route()}})}
   app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;adminView()});
   const box=$("#ab");
   if(tab==="stats"){const {stats:s,series:r}=await api("/admin/stats");
