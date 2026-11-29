@@ -74,12 +74,18 @@ def _fail(e):
 def make_token(u):
     return jwt.encode({"sub": str(u["id"]), "v": u["token_version"], "exp": dt.datetime.utcnow() + dt.timedelta(days=7)}, SECRET, "HS256")
 
+def promote(u):
+    # Akaunti yenye email ya ADMIN_EMAIL inakuwa Admin kila inapoingia, hata kama ilisajiliwa kabla ya ADMIN_EMAIL kuwekwa
+    if u and ADMIN_EMAIL and (u["email"] or "").strip().lower() == ADMIN_EMAIL and u["role"] != "admin":
+        u = q("update users set role='admin' where id=%s returning *", (u["id"],), one=True, commit=True)
+    return u
+
 def current_user():
     h = request.headers.get("Authorization", "")
     if not h.startswith("Bearer "): return None
     try: d = jwt.decode(h[7:], SECRET, algorithms=["HS256"])
     except jwt.PyJWTError: return None
-    u = q("select * from users where id=%s", (int(d["sub"]),), one=True)
+    u = promote(q("select * from users where id=%s", (int(d["sub"]),), one=True))
     return u if u and u["is_active"] and d.get("v") == u["token_version"] else None
 
 def is_premium(u):
@@ -117,7 +123,7 @@ def register():
 @app.post("/api/login")
 def login():
     d = request.get_json(silent=True) or {}
-    u = q("select * from users where email=%s", ((d.get("email") or "").strip().lower(),), one=True)
+    u = promote(q("select * from users where email=%s", ((d.get("email") or "").strip().lower(),), one=True))
     if not u or not check_password_hash(u["password_hash"], d.get("password") or ""):
         return err("Email au nenosiri si sahihi", 401)
     if not u["is_active"]: return err("Akaunti imesimamishwa", 403)
