@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="sw"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111612"><link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Mikeka ya michezo kila siku."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="earth"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>earth prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1410;--sf:#18201a;--sf2:#202a22;--ln:#2c382e;--tx:#eef0e8;--mu:#8d9a8b;--ac:#f2a33a;--won:#5fbf7f;--lost:#e5645a;--stub:96px;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.45 Barlow,system-ui,sans-serif;min-height:100vh}
+h1,h2,.num{font-family:var(--fd);font-weight:700}
+h1{font-size:30px;margin-bottom:12px}h2{font-size:21px;margin:18px 0 8px}
+.muted{color:var(--mu);font-size:13px}a{color:inherit}
+#top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 0;max-width:760px;margin:0 auto}
+.brand{text-transform:none;display:flex;align-items:center;gap:8px;font:700 21px var(--fd);letter-spacing:.02em}
+.brand img{width:26px;height:26px;border-radius:7px}
+.bal{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:99px;padding:5px 12px;font-weight:600;text-decoration:none}
+main{max-width:760px;margin:0 auto;padding:12px 16px calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(24,32,26,.94);backdrop-filter:blur(10px);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;color:var(--mu);text-decoration:none;font-size:11px;font-weight:600}
+nav a svg{width:23px;height:23px}nav a.on{color:var(--ac)}nav .logo,nav .bal{display:none}
+.row svg{width:14px;height:14px}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:20px 18px;margin-bottom:14px;background:linear-gradient(160deg,#1f2e22,#141b15);border:1px solid var(--ln)}
+.hero .pitch{position:absolute;right:-24px;top:-18px;width:230px;opacity:.1;pointer-events:none}
+.rate{font:700 68px/1 var(--fd);color:var(--ac);margin:2px 0}.rate small{font-size:30px}
+.form{display:flex;gap:6px;margin-top:14px}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--fd);background:var(--won);color:#07210f;transform:scale(0);animation:pop .35s cubic-bezier(.2,1.4,.4,1) forwards}
+.dot.L{background:var(--lost);color:#2b0a07}.dot.still{animation:none;transform:none}
+@keyframes pop{to{transform:scale(1)}}
+.chips{display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto}
+.slip{position:relative;display:grid;grid-template-columns:1fr var(--stub);background:var(--sf);border:1px solid var(--ln);border-radius:16px;cursor:pointer;transition:transform .15s,border-color .15s}
+.slip:hover{border-color:#41533f}.slip:active{transform:scale(.985)}
+.slip::before,.slip::after{content:"";position:absolute;right:calc(var(--stub) - 9px);width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.slip::before{top:-9px}.slip::after{bottom:-9px}
+.slip .main{padding:14px 14px 14px 16px;min-width:0}
+.slip h3{font:700 22px/1.1 var(--fd);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stub{border-left:2px dashed var(--ln);border-radius:0 15px 15px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}
+.stub .o{font:700 34px/1 var(--fd);color:var(--ac)}.stub small{font-size:11px;color:var(--mu)}
+.slip.won .stub{background:#183324}.slip.won .o{color:var(--won)}
+.slip.lost .stub{background:#2e1b19}.slip.lost .o{color:var(--lost);text-decoration:line-through;text-decoration-thickness:2px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--fd);color:#fff;flex:none}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:var(--sf2);color:var(--mu)}
+.pill.won{background:#1c3626;color:var(--won)}.pill.lost{background:#3a1e1c;color:var(--lost)}.pill.free{background:#3a2d12;color:var(--ac)}
+.match{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:8px}
+.mt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0 4px}
+.tm{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-weight:600;font-size:14px}.vs{color:var(--mu);font-size:12px}
+.mk{background:var(--sf2);padding:3px 10px;border-radius:8px;font-weight:600;font-size:13px}
+.rise{animation:rise .45s both ease-out}@keyframes rise{from{opacity:0;transform:translateY(-10px)}}
+.lock{border:1px dashed var(--ac);border-radius:14px;padding:20px;text-align:center;background:var(--sf);margin-top:10px}
+.blur{filter:blur(6px);user-select:none;pointer-events:none}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{width:100%;background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+input[type=checkbox]{width:auto;margin:0}
+label{display:block;font-size:13px;color:var(--mu);margin:4px 0 2px}
+button{background:var(--ac);color:#1a1205;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+button.ghost{background:var(--sf2);color:var(--tx);border:1px solid var(--ln)}button.sm{padding:5px 10px;font-size:13px}
+button.bad{background:#3a1e1c;color:var(--lost)}button:disabled{opacity:.5}
+.chip{background:var(--sf);color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:6px 14px;white-space:nowrap}
+.chip.on{background:var(--ac);color:#1a1205;border-color:var(--ac)}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.tile{background:var(--sf);border:1px solid var(--ln);color:var(--tx);display:flex;flex-direction:column;gap:2px;padding:12px 6px}
+.tile.on{border-color:var(--ac);background:var(--sf2)}.tile small{color:var(--mu);font-weight:500}.tile b{font-size:22px}
+.balcard{display:flex;align-items:center;gap:10px;font-size:44px;margin:10px 0}.balcard .num{font-size:54px;color:var(--ac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}.tabs button{white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px}.stat .num{font-size:32px;color:var(--ac)}
+.bars{width:100%;height:auto;margin-top:6px}
+.mrow{background:var(--sf2);border-radius:12px;padding:10px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.coin{width:1.1em;height:1.1em;vertical-align:-.2em}
+.skel{height:96px;border-radius:16px;margin-bottom:10px;background:linear-gradient(90deg,var(--sf) 25%,var(--sf2) 50%,var(--sf) 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--tx);color:#111;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+@media(min-width:900px){
+ body{display:grid;grid-template-columns:240px 1fr}#top{display:none}
+ nav{position:sticky;top:0;height:100vh;flex-direction:column;border:0;border-right:1px solid var(--ln);padding:24px 14px;gap:4px;background:var(--sf)}
+ nav a{flex:0;flex-direction:row;gap:12px;padding:12px 14px;font-size:15px;border-radius:12px}nav a.on{background:var(--sf2)}
+ nav .logo{display:flex;margin:0 6px 22px}nav .bal{display:flex;margin-top:auto;justify-content:center}
+ main{max-width:980px;width:100%;padding:28px 32px}
+ #list{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}#list .slip{margin:0}
+ .stats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:899px){#list .slip{margin-bottom:12px}}
+/* ===== v2 pro ===== */
+:root{--fd:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;--sh:0 14px 32px -16px rgba(0,0,0,.7);--blue:#6aa7e8}
+h1,h2,.num{font-family:var(--fd)}
+button.inst{display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--ac);border:1px solid var(--ac);border-radius:99px;padding:5px 12px;font-weight:600;font-size:13px}
+button.inst svg{width:15px;height:15px}
+#top{gap:8px}#top .inst{margin-left:auto}
+@media(min-width:900px){nav .inst{display:flex;justify-content:center;margin-top:auto}nav .inst+.bal{margin-top:10px}}
+@keyframes vin{from{opacity:0;transform:translateY(12px)}}
+.in{animation:vin .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+.eyebrow{font:600 11px var(--fd);letter-spacing:.16em;color:var(--mu);text-transform:uppercase}
+.brand img{box-shadow:0 0 0 1px var(--ln)}
+.bal{background:linear-gradient(180deg,var(--sf2),var(--sf))}
+/* nav */
+nav a{position:relative;transition:color .2s}
+nav a::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--ac);transform:scaleX(0);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+nav a.on::before{transform:scaleX(1)}
+nav a svg{transition:transform .25s cubic-bezier(.2,1.4,.4,1)}nav a.on svg{transform:translateY(-1px) scale(1.1)}
+/* hero */
+.hero{padding:18px;border-radius:22px;background:radial-gradient(420px 220px at 100% 0,rgba(95,191,127,.16),transparent 70%),linear-gradient(155deg,#223427,#131a14 75%);box-shadow:var(--sh)}
+.hr{display:flex;align-items:center;gap:16px;position:relative}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring>svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .bg{stroke:rgba(255,255,255,.07)}
+.ring .fg{stroke:url(#rg);stroke-dasharray:326.7;stroke-dashoffset:var(--to)}
+.ring .fg.an{animation:ring 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ring{from{stroke-dashoffset:326.7}}
+.rv{position:absolute;inset:0;display:grid;place-items:center;color:var(--ac)}
+.rv div{display:flex;align-items:baseline;font:700 40px/1 var(--fd)}.rv small{font-size:17px;margin-left:1px}
+.hi{flex:1;min-width:0;position:relative}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.kp b{display:block;font:700 28px/1 var(--fd)}.kp b.w{color:var(--won)}.kp b.l{color:var(--lost)}
+.kp span{font-size:11px;color:var(--mu)}
+.formrow{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07);position:relative}
+.formrow .form{margin:0;gap:5px}
+.dot{width:24px;height:24px;font-size:12px}
+/* feature */
+.feat{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:16px 18px;margin-bottom:14px;border-radius:20px;cursor:pointer;background:linear-gradient(135deg,rgba(242,163,58,.18),rgba(242,163,58,.03)),var(--sf);border:1px solid rgba(242,163,58,.42);box-shadow:var(--sh);transition:transform .15s,border-color .2s}
+.feat:hover{border-color:var(--ac)}.feat:active{transform:scale(.985)}
+.live{display:inline-flex;align-items:center;gap:7px;font:700 12px var(--fd);letter-spacing:.16em;color:var(--ac);text-transform:uppercase}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ac);animation:pulse 1.9s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,163,58,.6)}70%,100%{box-shadow:0 0 0 9px rgba(242,163,58,0)}}
+.feat h2{margin:4px 0 2px;font-size:24px;line-height:1.1}
+.feat .fo{text-align:right}.feat .fo b{display:block;font:700 46px/1 var(--fd);color:var(--ac)}.feat .fo small{font-size:10px;letter-spacing:.14em;color:var(--mu)}
+.feat .go{grid-column:1/-1;margin-top:10px}
+.feat .go button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ac);box-shadow:0 8px 20px -10px var(--ac)}
+.feat .go svg{width:18px;height:18px;transition:transform .2s}.feat:hover .go svg{transform:translateX(3px)}
+/* chips */
+.chips{scrollbar-width:none;margin:2px 0 14px}.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:7px;font-weight:600;transition:background .2s,color .2s}
+.chip .n{font:700 12px var(--fd);background:rgba(255,255,255,.08);border-radius:99px;padding:1px 7px}
+.chip.on .n{background:rgba(0,0,0,.18)}
+/* slip v2 */
+.slip{border-radius:18px;background:linear-gradient(180deg,var(--sf),#151c16);box-shadow:var(--sh);outline-offset:3px}
+.slip:hover{transform:translateY(-2px)}.slip:active{transform:scale(.985)}
+.slip.won{border-color:rgba(95,191,127,.4)}.slip.lost{border-color:rgba(229,100,90,.35)}
+.slip .main{padding:14px 12px 14px 16px}
+.slip .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font:600 11px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.slip .top span:first-child{flex:1;min-width:0}.slip .top span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv{display:flex;align-items:center;gap:10px;margin:2px 0 10px;min-width:0}
+.pv .tbs{display:flex;flex:none}.pv .tbs .tb+.tb{margin-left:-10px}
+.pv .t{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pv .t b{color:var(--ac)}
+.legs{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.legs i{width:15px;height:5px;border-radius:3px;background:var(--ln)}
+.legs i.won{background:var(--won)}.legs i.lost{background:var(--lost)}.legs i.pending{background:#56674f}.legs i.cancelled{background:#777}
+.legs .muted{margin-left:6px;font-size:12px}
+.lockrow{display:flex;align-items:center;gap:8px;margin:2px 0 10px;font-size:13px;color:var(--mu)}
+.lockrow svg{width:16px;height:16px;color:var(--ac)}
+.lockrow .cp{display:inline-flex;align-items:center;gap:4px;background:#3a2d12;color:var(--ac);border-radius:99px;padding:1px 9px;font-weight:600;font-size:12px}
+.slip.locked .main{background:repeating-linear-gradient(135deg,transparent 0 9px,rgba(255,255,255,.022) 9px 18px);border-radius:16px 0 0 16px}
+.stub{gap:3px;padding:8px 6px;text-align:center}
+.stub .k{font:600 10px var(--fd);letter-spacing:.16em}
+.stub .s{font-size:11px;line-height:1.2;text-wrap:balance}
+.stub .o{font-size:36px}
+.slip.won .stub .s{color:var(--won)}.slip.lost .stub .s{color:var(--lost)}
+.tb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 13px var(--fd);letter-spacing:.04em;color:#fff;background:linear-gradient(145deg,hsl(var(--h) 46% 42%),hsl(var(--h) 52% 24%));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.4)}
+.tb.lg{width:54px;height:54px;font-size:20px}
+.empty{text-align:center;padding:40px 16px;color:var(--mu)}.empty svg{width:34px;height:34px;opacity:.6;margin-bottom:8px}
+/* tip view */
+.tipv{max-width:760px}
+.tvh{margin-bottom:6px}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--mu);text-decoration:none;font-weight:600;font-size:14px}.back svg{width:18px;height:18px}.back:hover{color:var(--tx)}
+button.ghost svg{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
+.mc2{position:relative;border-left:3px solid var(--ln);border-radius:16px;padding:14px}
+.mc2.won{border-left-color:var(--won)}.mc2.lost{border-left-color:var(--lost)}.mc2.pending{border-left-color:#56674f}
+.mc2 .lgc{font:600 12px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.mc2 .ko{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--mu)}.mc2 .ko svg{width:13px;height:13px}
+.mc2 .mt{margin:14px 0 12px}.mc2 .tm{gap:8px;font-size:15px}
+.mc2 .vs{font:700 13px var(--fd);letter-spacing:.14em;color:var(--mu);background:var(--sf2);border-radius:99px;padding:3px 9px}
+.pickbar{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--sf2)}
+.pickbar small{display:block;font:600 10px var(--fd);letter-spacing:.16em;color:var(--mu)}
+.pickbar b{font-size:15px}.pickbar .po{text-align:right}.pickbar .po b{font:700 28px/1 var(--fd);color:var(--ac)}
+.mc2 .rb{margin-top:10px}
+/* admin */
+.ah{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}.ah h1{margin:0;font-size:34px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;overflow-x:auto;margin-bottom:16px;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{background:none;color:var(--mu);border-radius:10px;padding:8px 14px;white-space:nowrap;font-weight:600;font-size:14px;transition:background .2s,color .2s}
+.seg button.on{background:var(--sf2);color:var(--ac);box-shadow:inset 0 0 0 1px var(--ln)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{position:relative;overflow:hidden;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;box-shadow:var(--sh)}
+.kpi[role=button]{cursor:pointer;transition:transform .15s,border-color .2s}.kpi[role=button]:hover{border-color:var(--c)}.kpi[role=button]:active{transform:scale(.985)}
+.kpi .ic{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c);margin-bottom:12px}
+.kpi .ic svg{width:17px;height:17px}
+.kpi .v{display:block;font:700 36px/1 var(--fd)}
+.kpi .l{display:block;font-size:12px;color:var(--mu);font-weight:500;margin-top:2px}
+.kpi .nt{display:block;font-size:11px;color:var(--c);margin-top:6px;font-weight:600}
+.kpi .spk{position:absolute;right:0;bottom:0;width:48%;height:44px}
+.kpi.warn{border-color:rgba(242,163,58,.55);background:linear-gradient(135deg,rgba(242,163,58,.16),var(--sf))}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-top:12px;box-shadow:var(--sh)}
+.panel h3{font:600 12px var(--fd);letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.charts{display:grid;gap:12px}.charts .panel{margin-top:0}
+.ch{width:100%;height:auto;display:block}
+.todo{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--ln);cursor:pointer}
+.todo:first-of-type{border-top:0}.todo:hover b{color:var(--ac)}
+.todo .c{min-width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#3a2d12;color:var(--ac);font:700 16px var(--fd)}
+.todo svg{width:16px;height:16px;margin-left:auto;color:var(--mu)}
+.dn{display:flex;align-items:center;gap:18px}.dn svg{width:96px;height:96px;flex:none}
+.lg2{display:grid;gap:8px;font-size:13px;color:var(--mu)}.lg2 b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px}
+.cards{display:grid;gap:10px}.cards .match{margin:0}
+.acard{border-left:3px solid var(--ln)}.acard.won{border-left-color:var(--won)}.acard.lost{border-left-color:var(--lost)}
+.rs{display:flex;gap:4px;flex-wrap:wrap}
+.rs button{background:var(--sf);color:var(--mu);border:1px solid var(--ln);padding:5px 10px;font-size:12px;border-radius:8px}
+.rs button.on.won{background:#1c3626;color:var(--won);border-color:var(--won)}
+.rs button.on.lost{background:#3a1e1c;color:var(--lost);border-color:var(--lost)}
+.rs button.on.pending,.rs button.on.cancelled{background:var(--sf2);color:var(--tx);border-color:var(--mu)}
+.who{display:flex;align-items:center;gap:10px;min-width:0}.who>div{min-width:0}
+/* responsive */
+@media(max-width:899px){.rail{display:block}}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(3,1fr)}.charts{grid-template-columns:1fr 1fr}.cards{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){
+ nav a::before{top:24%;bottom:24%;left:0;right:auto;width:3px;height:auto;border-radius:0 4px 4px 0;transform:scaleY(0)}
+ nav a.on::before{transform:scaleY(1)}
+ nav a{transition:background .2s,color .2s}nav a:not(.on):hover{background:rgba(255,255,255,.04);color:var(--tx)}
+ nav .logo{font-size:23px}
+ #list{grid-template-columns:1fr}
+ .rail{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.rail .hero,.rail .feat{margin:0}
+ .rail .feat{align-content:center}
+}
+@media(min-width:1100px){
+ main{max-width:1240px}
+ .home{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:26px;align-items:start}
+ .rail{order:2;position:sticky;top:24px;display:block;margin:0}.rail .hero{margin-bottom:14px}
+}
+@media(min-width:1500px){#list{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.in{animation-delay:0s!important}}
+</style></head><body>
+<header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MARKETS=["Over 1.5","Over 2.5","Over 3.5","Under 2.5","GG","NG","Home Win","Away Win","Draw","1X","X2","12","Correct Score","HT/FT"];
+const RES={pending:"Inasubiri",won:"Imeshinda",lost:"Imepoteza",cancelled:"Imefutwa",completed:"Imekamilika"};
+const ORD={pending:"Inasubiri",approved:"Imelipwa",rejected:"Imeshindwa"};
+const COIN=`<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f2a33a"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#a96a10" stroke-width="1.2"/><text x="12" y="16.6" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Arial,sans-serif" fill="#6b3f06">$</text></svg>`;
+const ST={draft:"Draft",published:"Imechapishwa",hidden:"Imefichwa"};
+let token=localStorage.getItem("t"),me=null,tab="stats";
+const pill=r=>`<span class="pill ${r}">${RES[r]||r}</span>`;
+const fmt=d=>d?new Date(d).toLocaleString("sw",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const fmtD=d=>d?new Date(d).toLocaleDateString("sw",{day:"numeric",month:"short",year:"numeric"}):"";
+const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={home:ico('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),bell:ico('<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>'),user:ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),shield:ico('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'),lock:ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')};
+const hsh=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const ini=n=>{const w=String(n).trim().split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||"?").slice(0,2)).toUpperCase()};
+const av=(n,c="")=>`<span class="tb ${c}" style="--h:${(hsh(n)*47)%360}">${esc(ini(n))}</span>`;
+Object.assign(IC,{dl:ico('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),flame:ico('<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'),clock:ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),arrow:ico('<path d="M5 12h14M13 6l6 6-6 6"/>'),share:ico('<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>'),back:ico('<path d="M15 5l-7 7 7 7"/>'),
+ eye:ico('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),doc:ico('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>'),hour:ico('<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9"/>'),card:ico('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'),star:ico('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),ball:ico('<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4.2H9.8L8.5 10.5zM12 3v5M3.5 10l5 .5M20.5 10l-5 .5M7 19l2.8-4.3M17 19l-2.8-4.3"/>')});
+function toast(m){const t=$("#toast");t.textContent=m;t.className="show";setTimeout(()=>t.className="",2400)}
+async function api(p,o={}){
+  const r=await fetch("/api"+p,{method:o.method||"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:o.body?JSON.stringify(o.body):undefined});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok)throw new Error(d.error||"Hitilafu imetokea");return d}
+const busy=()=>app.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+function setNav(){const h=location.hash||"#/";
+  const on=href=>h===href||(href==="#/"&&h.startsWith("#/tip/"));
+  const a=(href,ic,t,x="")=>`<a href="${href}" class="${on(href)?"on":""}" ${on(href)?'aria-current="page"':""}>${IC[ic]}<span>${t}${x}</span></a>`;
+  const bal=(deferred?`<button class="inst" onclick="installApp()">${IC.dl} Sakinisha</button>`:"")+(me?`<a class="bal" href="#/account">${COIN} <b>${me.coins}</b></a>`:"");
+  $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">earth prediction</div>`+a("#/","home","Mikeka")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+bal;
+  $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">earth prediction</div>`+bal}
+async function route(){
+  busy();scrollTo(0,0);
+  const hh=location.hash||"#/";if(token){try{const r0=await api("/me");me=r0.user}catch{token=null;localStorage.removeItem("t")}}
+  setNav();const h=location.hash||"#/";
+  try{
+    if(me?.must_change)return pwView(true);
+    if(h==="#/password")return me?pwView(false):authView();
+    if(h.startsWith("#/tip/"))return await tipView(h.split("/")[2]);
+    if(h==="#/alerts")return me?await alertsView():authView();
+    if(h==="#/login")return authView();
+    if(h==="#/account")return me?await accountView():authView();
+    if(h==="#/admin")return me?.role==="admin"?await adminView():(location.hash="#/");
+    return await listView();
+  }catch(e){const off=!navigator.onLine||e instanceof TypeError;app.innerHTML=off?`<div class="empty">${IC.ball}<h2>Huna mtandao</h2><p class="muted" style="margin-bottom:14px">Washa data au Wi-Fi kisha jaribu tena.</p><button onclick="route()">Jaribu tena</button></div>`:`<p class="muted">${esc(e.message)}</p>`}}
+addEventListener("hashchange",route);
+
+let home=null,flt="all",fresh=0;
+const streak=f=>{let n=0;for(let i=f.length-1;i>=0&&f[i]==="won";i--)n++;return n};
+const nextKick=t=>(t.matches||[]).filter(m=>m.result==="pending"&&m.kickoff).map(m=>m.kickoff).sort()[0];
+const rel=d=>{const m=Math.round((new Date(d)-Date.now())/6e4);if(m<=0)return"Inaendelea";if(m<60)return`Baada ya dak ${m}`;const h=Math.floor(m/60);if(h<24)return`Baada ya saa ${h}`;return new Date(d).toLocaleDateString("sw",{day:"numeric",month:"short"})};
+const hero=(s,anim)=>`<section class="hero in"><svg class="pitch" viewBox="0 0 120 160" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="112" height="152"/><path d="M4 80h112"/><circle cx="60" cy="80" r="20"/><rect x="30" y="4" width="60" height="26"/><rect x="30" y="130" width="60" height="26"/></svg>
+  ${s.rate==null?'<div class="eyebrow">Win rate · siku 30</div><div class="rate" style="font-size:34px;margin-top:6px">Inaanza hivi karibuni</div><div class="muted">Takwimu zitaonekana mikeka ikikamilika.</div>'
+  :`<div class="hr"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7b955"/><stop offset="1" stop-color="#5fbf7f"/></linearGradient></defs><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg${anim?" an":""}" cx="60" cy="60" r="52" style="--to:${(326.7*(1-s.rate/100)).toFixed(1)}"/></svg><div class="rv"><div><span id="rn" data-v="${s.rate}">${anim?0:s.rate}</span><small>%</small></div></div></div>
+  <div class="hi"><div class="eyebrow">Win rate · siku 30</div><div class="kp"><div><b class="w">${s.won}</b><span>Zimeshinda</span></div><div><b class="l">${s.lost}</b><span>Zimepoteza</span></div><div><b>${streak(s.form)}</b><span>Mfululizo</span></div></div></div></div>`}
+  ${s.form.length?`<div class="formrow"><div class="form">${s.form.map((r,i)=>`<span class="dot ${r==="won"?"":"L"}${anim?"":" still"}" style="animation-delay:${i*70}ms">${r==="won"?"W":"L"}</span>`).join("")}</div><span class="muted">Mikeka 10 ya mwisho</span></div>`:""}</section>`;
+function countUp(){const e=$("#rn");if(!e)return;if(matchMedia("(prefers-reduced-motion:reduce)").matches){e.textContent=e.dataset.v;return}
+  const v=+e.dataset.v,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1000);e.textContent=Math.round(v*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)}
+const feat=tips=>{const t=tips.find(x=>x.result==="pending"&&!x.locked)||tips.find(x=>x.result==="pending");if(!t)return"";
+  const k=nextKick(t),today=new Date(t.tip_date).toDateString()===new Date().toDateString();
+  return `<div class="feat in" style="--i:1" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="location.hash='#/tip/${t.id}'"><div><span class="live"><i></i>${today?"Mkeka wa leo":"Mkeka mpya"}</span><h2>${esc(t.title)}</h2><div class="muted">Mechi ${t.match_count}${k?" · "+rel(k):""}${t.locked?" · imefungwa":""}</div></div>
+  <div class="fo"><small>TOTAL ODDS</small><b>${t.total_odds.toFixed(2)}</b></div><div class="go"><button type="button">${t.locked?"Fungua mkeka":"Tazama mkeka"} ${IC.arrow}</button></div></div>`};
+const slip=(t,i=0)=>{const ms=t.matches||[],m=ms[0],rs=t.result==="won"||t.result==="lost"?t.result:"",k=nextKick(t);
+  const legs=ms.length?ms.map(x=>`<i class="${x.result}"></i>`).join(""):Array(Math.min(t.match_count,8)).fill("<i></i>").join("");
+  const lg=[...new Set(ms.map(x=>x.league).filter(Boolean))];
+  const sub=rs==="won"?"Imeshinda":rs==="lost"?"Imepoteza":t.locked?"Imefungwa":k?rel(k):"Inasubiri";
+  return `<article class="slip in ${rs}${t.locked?" locked":""}" style="--i:${Math.min(i,8)}" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="location.hash='#/tip/${t.id}'"><div class="main">
+  <div class="top"><span>${t.locked?"Premium":esc(lg[0]||"Mkeka")+(lg.length>1?" +"+(lg.length-1):"")}</span>${t.is_free?'<span class="pill free">Bure</span>':pill(t.result)}</div>
+  <h3>${esc(t.title)}</h3>
+  ${t.locked?`<div class="lockrow">${IC.lock}<span>Mechi zimefungwa</span>${t.coin_price?`<span class="cp">${COIN} ${t.coin_price}</span>`:'<span class="cp">Premium</span>'}</div>`
+  :m?`<div class="pv"><span class="tbs">${av(m.team_a)}${av(m.team_b)}</span><span class="t">${esc(m.team_a)} vs ${esc(m.team_b)}${ms.length>1?` <b>+${ms.length-1}</b>`:""}</span></div>`:""}
+  <div class="legs">${legs}<span class="muted">${t.match_count} mechi · ${fmtD(t.tip_date)}</span></div></div>
+  <div class="stub"><small class="k">ODDS</small><span class="o">${t.total_odds.toFixed(2)}</span><small class="s">${sub}</small></div></article>`};
+function drawFeed(){
+  const F={all:"Zote",pending:"Zinasubiri",won:"Zilizoshinda",lost:"Zilizopoteza"},T=home.tips;
+  const shown=T.filter(t=>flt==="all"||t.result===flt);
+  $("#feed").innerHTML=`<div class="chips">${Object.entries(F).map(([k,v])=>`<button class="chip ${flt===k?"on":""}" data-f="${k}">${v}<span class="n">${k==="all"?T.length:T.filter(t=>t.result===k).length}</span></button>`).join("")}</div><div id="list">`
+  +(shown.length?shown.map(slip).join(""):`<div class="empty">${IC.ball}<div>Hakuna mikeka hapa bado.</div></div>`)+`</div>`;
+  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;drawFeed()})}
+function renderHome(anim){
+  app.innerHTML=`<div class="home"><div class="rail">${hero(home.st,anim)}${feat(home.tips)}</div><div class="feed" id="feed"></div></div>`;
+  drawFeed();if(anim)countUp()}
+async function listView(){const [{tips},st]=await Promise.all([api("/tips"),api("/stats")]);home={tips,st};renderHome(true)}
+
+async function tipView(id){
+  const {tip:t}=await api("/tips/"+id);const rise=fresh===t.id;fresh=0;
+  const mc=(m,i)=>`<div class="match mc2 ${m.result}${rise?" rise":" in"}" style="${rise?`animation-delay:${i*90}ms`:`--i:${i}`}"><div class="row sp"><span class="lgc">${esc(m.league)}</span><span class="ko">${IC.clock} ${fmt(m.kickoff)}</span></div>
+    <div class="mt"><div class="tm">${av(m.team_a,"lg")}<span>${esc(m.team_a)}</span></div><span class="vs">VS</span><div class="tm">${av(m.team_b,"lg")}<span>${esc(m.team_b)}</span></div></div>
+    <div class="pickbar"><div><small>CHAGUO</small><b>${esc(m.market)}${m.pick?" · "+esc(m.pick):""}</b></div><div class="po"><small>ODDS</small><b>${m.odds.toFixed(2)}</b></div></div><div class="rb">${pill(m.result)}</div></div>`;
+  app.innerHTML=`<div class="tipv"><div class="row sp tvh"><a href="#/" class="back">${IC.back} Mikeka</a><button class="ghost sm" id="sh">${IC.share} Shiriki</button></div>
+  <div class="slip in ${t.result==="won"||t.result==="lost"?t.result:""}" style="margin:10px 0 14px;cursor:default"><div class="main"><div class="top"><span>${fmtD(t.tip_date)}</span>${t.is_free?'<span class="pill free">Bure</span>':pill(t.result)}</div><h3 style="white-space:normal;font-size:27px">${esc(t.title)}</h3><div class="muted">Mechi ${t.match_count}</div></div><div class="stub"><small class="k">TOTAL ODDS</small><span class="o">${t.total_odds.toFixed(2)}</span></div></div>`
+  +(t.locked?`<div class="blur">${Array(Math.min(t.match_count,3)).fill(0).map(()=>'<div class="match"><b>Timu A vs Timu B</b><div>Soko · 1.00</div></div>').join("")}</div>${lockBox(t)}`
+  :(t.description?`<p class="in" style="margin:0 0 12px;color:var(--mu)">${esc(t.description)}</p>`:"")+t.matches.map(mc).join(""))+`</div>`;
+  $("#sh").onclick=async()=>{try{if(navigator.share)await navigator.share({title:t.title,url:location.href});else{await navigator.clipboard.writeText(location.href);toast("Link imenakiliwa")}}catch{}}}
+
+function authView(mode="login"){
+  const reg=mode==="register";
+  app.innerHTML=`<div class="hero"><div class="brand" style="font-size:28px"><img src="/icon.svg" alt="">earth prediction</div><p class="muted" style="margin-top:6px">Mikeka ya michezo kila siku. Ingia au jisajili kufungua mikeka.</p></div><h1>${reg?"Jisajili":"Ingia"}</h1>
+  ${reg?'<label>Jina</label><input id="n" autocomplete="name">':""}
+  <label>Email</label><input id="e" type="email" autocomplete="email">
+  <label>Nenosiri</label><input id="p" type="password" autocomplete="${reg?"new":"current"}-password">
+  <div class="row" style="margin-top:8px"><button id="go">${reg?"Fungua akaunti":"Ingia"}</button>
+  <button class="ghost" id="sw">${reg?"Nina akaunti":"Sina akaunti? Jisajili"}</button></div>`;
+  $("#sw").onclick=()=>authView(reg?"login":"register");
+  $("#go").onclick=async()=>{try{
+    const r=await api(reg?"/register":"/login",{method:"POST",body:{name:reg?$("#n").value:undefined,email:$("#e").value,password:$("#p").value}});
+    token=r.token;me=r.user;localStorage.setItem("t",token);location.hash="#/";route()}catch(e){toast(e.message)}}}
+
+function lockBox(t){
+  let h='<div class="lock"><b>🔒 Mkeka umefungwa</b>';
+  if(!me)return h+'<p class="muted" style="margin:6px 0 12px">Ingia au jisajili ili kufungua kwa coins au Premium.</p><button onclick="location.hash=\'#/login\'">Ingia / Jisajili</button></div>';
+  if(t.coin_price>0){const ok=me.coins>=t.coin_price;
+    h+=`<p class="muted" style="margin:6px 0 12px">Bei: ${COIN} ${t.coin_price} · Una ${COIN} ${me.coins}</p>`+(ok?`<button onclick="unlock(${t.id})">Fungua kwa coins ${t.coin_price}</button>`:`<button onclick="location.hash='#/account'">Nunua coins</button>`)}
+  else h+='<p class="muted" style="margin:6px 0 0">Mkeka huu ni wa Premium. Wasiliana na Admin.</p>';
+  return h+'</div>'}
+async function unlock(id){if(!confirm("Utakatwa coins kufungua mkeka huu. Endelea?"))return;
+  try{const r=await api(`/tips/${id}/unlock`,{method:"POST"});me.coins=r.coins;fresh=id;toast("Mkeka umefunguliwa");route()}catch(e){toast(e.message)}}
+function pwView(forced){
+  app.innerHTML=`<h1>${forced?"Weka nenosiri jipya":"Badilisha nenosiri"}</h1>${forced?'<p class="muted" style="margin-bottom:8px">Admin amekuwekea nenosiri la muda. Weka jipya ili uendelee.</p>':""}
+  <label>${forced?"Nenosiri la muda":"Nenosiri la sasa"}</label><input id="cp0" type="password" autocomplete="current-password">
+  <label>Nenosiri jipya (herufi 8+)</label><input id="np" type="password" autocomplete="new-password">
+  <div class="row" style="margin-top:8px"><button id="sv">Hifadhi</button>${forced?"":'<button class="ghost" id="bk">Rudi</button>'}</div>`;
+  $("#sv").onclick=async()=>{try{const r=await api("/me/password",{method:"POST",body:{current:$("#cp0").value,new:$("#np").value}});
+    token=r.token;localStorage.setItem("t",token);me=r.user;toast("Nenosiri limebadilishwa");location.hash="#/";route()}catch(e){toast(e.message)}};
+  if(!forced)$("#bk").onclick=()=>location.hash="#/account"}
+async function pollOrder(id,n=0){
+  if(!location.hash.startsWith("#/account"))return;
+  try{const r=await api("/coins/orders/"+id);
+    if(r.status==="approved"){me.coins=r.coins;toast("Malipo yamepokelewa. Coins zimeongezwa!");return accountView()}
+    if(r.status==="rejected"){toast("Malipo hayakukamilika");return accountView()}
+  }catch(e){}
+  if(n<45)setTimeout(()=>pollOrder(id,n+1),4000);
+  else{const s=$("#pst");if(s)s.textContent="Bado tunasubiri. Ukilipa, coins zitaongezwa zenyewe; fungua Akaunti tena baadaye."}}
+async function accountView(){
+  const w=await api("/wallet");me.coins=w.coins;
+  app.innerHTML=`<h1>Akaunti</h1><div class="match"><b>${esc(me.name)}</b><div class="muted">${esc(me.email)}</div>
+  <div style="margin-top:8px">${me.role==="admin"?"Admin":me.premium?`Premium hadi ${fmtD(me.premium_until)}`:"Akaunti ya kawaida"}</div></div>
+  <div class="balcard">${COIN}<span class="num">${w.coins}</span><span class="muted">coins</span></div>
+  <label>Chagua kifurushi</label><input type="hidden" id="pk" value="${w.packages[0]?.id??""}"><div class="pk">${w.packages.map((p,i)=>`<button type="button" class="tile${i?"":" on"}" data-p="${p.id}"><b class="num">${COIN} ${p.coins}</b><small>TSh ${p.price_tzs.toLocaleString()}</small></button>`).join("")}</div>
+  <label>Namba ya simu ya kulipia</label><input id="ph" type="tel" inputmode="tel" placeholder="0712345678" autocomplete="tel">
+  <label>Mtandao</label><select id="pv"><option value="">Tambua automatically</option><option>Mpesa</option><option>Tigo</option><option>Airtel</option><option>Halopesa</option><option>Azampesa</option></select>
+  <button id="buy">Lipa sasa</button><div id="pst" class="muted" style="margin-top:8px"></div>
+  ${w.orders.length?`<h2>Maombi yako</h2>`+w.orders.map(o=>`<div class="match row sp"><span>${o.coins} coins · TSh ${o.price_tzs.toLocaleString()}</span><span class="pill ${o.status==="approved"?"won":o.status==="rejected"?"lost":""}">${ORD[o.status]}</span></div>`).join(""):""}
+  ${w.history.length?`<h2>Historia ya coins</h2>`+w.history.map(h=>`<div class="match row sp"><span>${esc(h.note||h.kind)}</span><b style="color:${h.amount>0?"var(--won)":"var(--lost)"}">${h.amount>0?"+":""}${h.amount}</b></div>`).join(""):""}
+  <div class="row" style="margin-top:16px"><button class="ghost" onclick="location.hash='#/password'">Badilisha nenosiri</button><button class="ghost" id="out">Toka</button></div>`;
+  app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{$("#pk").value=b.dataset.p;app.querySelectorAll(".tile").forEach(x=>x.classList.toggle("on",x===b))});
+  $("#buy").onclick=async()=>{const b=$("#buy");b.disabled=true;try{
+    const r=await api("/coins/buy",{method:"POST",body:{package_id:$("#pk").value,phone:$("#ph").value,provider:$("#pv").value}});
+    $("#pst").textContent="Angalia simu yako na uthibitishe malipo kwa PIN...";pollOrder(r.order_id)}catch(e){toast(e.message);b.disabled=false}};
+  $("#out").onclick=()=>{token=null;me=null;localStorage.removeItem("t");location.hash="#/";route()}}
+
+const b64u=k=>{const r=atob((k+"=".repeat((4-k.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushState(){
+  if(!("serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window))return /iphone|ipad/i.test(navigator.userAgent)?"ios":"unsupported";
+  if(Notification.permission==="denied")return "denied";
+  const reg=await navigator.serviceWorker.ready;return (await reg.pushManager.getSubscription())?"on":"off"}
+async function pushOn(){
+  const {key}=await api("/push/key");if(!key)throw new Error("Arifa za simu hazijawashwa na Admin bado");
+  if(await Notification.requestPermission()!=="granted")throw new Error("Ruhusa ya arifa imekataliwa");
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  await api("/push/subscribe",{method:"POST",body:sub.toJSON()})}
+async function pushOff(){const reg=await navigator.serviceWorker.ready;const s=await reg.pushManager.getSubscription();
+  if(s){await api("/push/unsubscribe",{method:"POST",body:{endpoint:s.endpoint}});await s.unsubscribe()}}
+async function alertsView(){
+  const [{items},st]=await Promise.all([api("/notifications"),pushState()]);
+  const msg={on:"Arifa za simu zimewashwa.",off:"Washa arifa za simu upate taarifa mkeka ukichapishwa.",denied:"Umezuia arifa kwenye kivinjari. Ziruhusu kwenye settings za tovuti.",
+    ios:"Kwenye iPhone: bonyeza Share, chagua Add to Home Screen, kisha fungua app kutoka Home Screen ili kuwasha arifa.",unsupported:"Kivinjari hiki hakisaidii arifa za simu."}[st];
+  app.innerHTML=`<h1>Arifa</h1><div class="match"><div class="muted">${msg}</div>${st==="off"?'<button id="pt" style="margin-top:8px">Washa arifa za simu</button>':st==="on"?'<button id="pt" class="ghost sm" style="margin-top:8px">Zima</button>':""}</div>`
+  +(items.length?items.map(n=>`<div class="match" style="cursor:pointer;${n.unread?"border-color:var(--ac)":""}" onclick="location.hash='${esc(n.url||"#/")}'"><div class="row sp"><b>${esc(n.title)}</b>${n.unread?'<span class="pill free">Mpya</span>':""}</div><div class="muted">${esc(n.body)} · ${fmt(n.created_at)}</div></div>`).join(""):'<p class="muted">Hakuna arifa bado.</p>');
+  const pt=$("#pt");if(pt)pt.onclick=async()=>{try{st==="off"?await pushOn():await pushOff();toast(st==="off"?"Arifa zimewashwa":"Arifa zimezimwa");alertsView()}catch(e){toast(e.message)}};
+  if(items.some(n=>n.unread)){api("/notifications/seen",{method:"POST"}).then(()=>{me.unread=0;setNav()}).catch(()=>{})}}
+
+/* ---------- ADMIN ---------- */
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const spark=(a,c)=>{const W=100,H=40,mx=Math.max(1,...a),n=a.length;return `<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${a.map((v,i)=>`${(i*W/(n-1)).toFixed(1)},${(H-4-v/mx*(H-10)).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>`};
+const chartBase=(a,L,body)=>{const W=300,H=120,P=22,mx=Math.max(1,...a),n=a.length,x=i=>P+i*(W-2*P)/(n-1),y=v=>H-24-(v/mx)*(H-46);return {W,H,P,mx,n,x,y}};
+const area=(a,c,id,L)=>{const {W,H,mx,n,x,y}=chartBase(a),pts=a.map((v,i)=>[x(i),y(v)]),ln=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(""),lp=pts[n-1];
+  return `<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="Chati ya siku 7"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".38"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+  ${[0,.5,1].map(f=>`<line x1="0" x2="${W}" y1="${y(mx*f).toFixed(1)}" y2="${y(mx*f).toFixed(1)}" stroke="#2c382e" stroke-dasharray="2 4"/>`).join("")}
+  <path d="${ln} L${x(n-1)} ${H-24} L${x(0)} ${H-24}Z" fill="url(#${id})"/><path d="${ln}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="${lp[0]}" cy="${lp[1].toFixed(1)}" r="4" fill="${c}" stroke="#18201a" stroke-width="2"/><text x="${lp[0]-4}" y="${(lp[1]-9).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="${c}">${a[n-1]}</text>
+  ${L.map((l,i)=>`<text x="${x(i)}" y="${H-7}" text-anchor="middle" font-size="9.5" fill="#8d9a8b">${l}</text>`).join("")}</svg>`};
+const bars=(a,c,L)=>{const {W,H,mx,n,x}=chartBase(a),bw=24;
+  return `<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="Chati ya siku 7">${a.map((v,i)=>{const h=Math.max(3,v/mx*(H-50)),by=H-24-h;return `<rect x="${(x(i)-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="5" fill="${c}" opacity="${i===n-1?1:.55}"/><text x="${x(i).toFixed(1)}" y="${(by-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${i===n-1?c:"#8d9a8b"}">${v}</text><text x="${x(i).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="9.5" fill="#8d9a8b">${L[i]}</text>`}).join("")}</svg>`};
+async function adminView(){
+  const T=[["stats","Muhtasari"],["new","Mkeka mpya"],["tips","Simamia"],["notify","Tangazo"],["orders","Oda"],["users","Watumiaji"]];
+  app.innerHTML=`<div class="ah in"><div><div class="eyebrow" style="text-transform:none;letter-spacing:.06em">earth prediction</div><h1>Dashibodi</h1></div><div class="muted" style="text-align:right">${new Date().toLocaleDateString("sw",{weekday:"long",day:"numeric",month:"long"})}</div></div>
+  <div class="seg" role="tablist">${T.map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?"on":""}" data-t="${k}">${v}</button>`).join("")}</div><div id="ab"></div>`;
+  app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;adminView()});
+  const box=$("#ab");
+  if(tab==="stats"){const {stats:s,series:r}=await api("/admin/stats");
+    const L=r.labels.map(l=>new Date(l).toLocaleDateString("sw",{day:"numeric",month:"short",timeZone:"UTC"}));
+    const K=[["user","Watumiaji",s.users,"#5fbf7f",r.signups,`+${sum(r.signups)} siku 7`,""],["star","Premium hai",s.premium,"#f2a33a",null,`${s.users?Math.round(s.premium/s.users*100):0}% ya watumiaji`,"users"],
+      ["eye","Mara za kuona",s.views,"#6aa7e8",r.views,`${sum(r.views)} siku 7`,""],["doc","Zilizochapishwa",s.published,"#5fbf7f",null,`${s.drafts||0} draft`,"tips"],
+      ["hour","Zinasubiri matokeo",s.pending,"#f2a33a",null,"Weka matokeo","tips"],["card","Oda zinasubiri",s.pending_orders,"#f2a33a",null,s.pending_orders?"Zinahitaji uamuzi":"Hakuna",s.pending_orders?"orders":""]];
+    const todo=[[s.pending_orders,"Oda za malipo zinasubiri","orders"],[s.pending,"Mikeka inasubiri matokeo","tips"],[s.drafts,"Draft hazijachapishwa","tips"]].filter(x=>x[0]>0);
+    const tot=s.won+s.lost,pc=tot?s.won/tot*100:0;
+    box.innerHTML=`<div class="kpis">${K.map(([ic,l,v,c,sp,nt,go],i)=>`<div class="kpi in${l==="Oda zinasubiri"&&v>0?" warn":""}" style="--c:${c};--i:${i}" ${go?`role="button" tabindex="0" onclick="tab='${go}';adminView()" onkeydown="if(event.key==='Enter')this.click()"`:""}><span class="ic">${IC[ic]}</span><span class="v">${v}</span><span class="l">${l}</span><span class="nt">${nt}</span>${sp?spark(sp,c):""}</div>`).join("")}</div>
+    <div class="charts" style="margin-top:12px"><div class="panel in" style="--i:6"><h3>Mara za kuona · siku 7</h3>${area(r.views,"#6aa7e8","ga",L)}</div><div class="panel in" style="--i:7"><h3>Watumiaji wapya · siku 7</h3>${bars(r.signups,"#f2a33a",L)}</div></div>
+    <div class="charts" style="margin-top:12px"><div class="panel in" style="--i:8"><h3>Win rate ya jumla</h3><div class="dn"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="${tot?"#e5645a":"#2c382e"}" stroke-width="4"/><circle cx="18" cy="18" r="15.9" fill="none" stroke="#5fbf7f" stroke-width="4" stroke-linecap="round" stroke-dasharray="${pc} 100" transform="rotate(-90 18 18)"/></svg><div><div class="num" style="font-size:40px;line-height:1">${tot?Math.round(pc)+"%":"–"}</div><div class="lg2" style="margin-top:6px"><span><b style="background:#5fbf7f"></b>Imeshinda ${s.won}</span><span><b style="background:#e5645a"></b>Imepoteza ${s.lost}</span></div></div></div></div>
+    <div class="panel in" style="--i:9"><h3>Cha kufanya</h3>${todo.length?todo.map(([n,t,go])=>`<div class="todo" role="button" tabindex="0" onclick="tab='${go}';adminView()" onkeydown="if(event.key==='Enter')this.click()"><span class="c">${n}</span><b>${t}</b>${IC.arrow}</div>`).join(""):'<div class="muted" style="padding:6px 0">Kila kitu kiko sawa. Hakuna kinachosubiri.</div>'}</div></div>`}
+  if(tab==="new")tipForm(box,null);
+  if(tab==="tips"){const {tips}=await api("/admin/tips");
+    box.innerHTML=tips.length?`<div class="cards">`+tips.map((t,ti)=>`<div class="match acard in ${t.result==="won"||t.result==="lost"?t.result:""}" style="--i:${Math.min(ti,8)}"><div class="row sp"><b style="font-size:16px">${esc(t.title)}</b><span class="num" style="color:var(--ac);font-size:24px">${t.total_odds.toFixed(2)}</span></div>
+    <div class="row" style="margin:6px 0 10px"><span class="pill">${ST[t.status]}</span>${pill(t.result)}${t.coin_price?`<span class="pill free">${COIN} ${t.coin_price}</span>`:""}${t.is_free?'<span class="pill free">Bure</span>':""}<span class="muted">${fmtD(t.tip_date)}</span></div>
+    ${(t.matches||[]).map(m=>`<div class="mrow"><div class="row sp" style="gap:6px"><b>${esc(m.team_a)} vs ${esc(m.team_b)}</b><span class="muted">${esc(m.market)} @ ${m.odds.toFixed(2)}</span></div>
+      <div class="rs" style="margin-top:8px">${[["pending","Subiri"],["won","Shinda"],["lost","Poteza"],["cancelled","Futa"]].map(([r,l])=>`<button class="${m.result===r?"on "+r:""}" onclick="mres(${m.id},'${r}')">${l}</button>`).join("")}</div></div>`).join("")}
+    <div class="row" style="margin-top:8px">
+      ${t.status!=="published"?`<button class="sm" onclick="tst(${t.id},'published')">Chapisha</button>`:`<button class="ghost sm" onclick="tst(${t.id},'hidden')">Ficha</button>`}
+      <button class="ghost sm" onclick='editTip(${JSON.stringify(t).replace(/'/g,"&#39;")})'>Hariri</button>
+      <button class="bad sm" onclick="del(${t.id})">Futa</button></div></div>`).join("")+`</div>`:'<div class="empty">'+IC.ball+'<div>Hakuna mkeka bado.</div></div>'}
+  if(tab==="notify"){const {items}=await api("/admin/notifications");
+    box.innerHTML=`<label>Kichwa cha tangazo</label><input id="nt" maxlength="80"><label>Ujumbe</label><textarea id="nb" rows="3" maxlength="200"></textarea><button id="ns">Tuma kwa wote</button>
+    <h2>Zilizotumwa</h2>`+(items.length?items.map(n=>`<div class="match"><b>${esc(n.title)}</b><div class="muted">${esc(n.body)} · ${fmt(n.created_at)}</div></div>`).join(""):'<p class="muted">Hakuna bado.</p>');
+    $("#ns").onclick=async()=>{try{await api("/admin/announce",{method:"POST",body:{title:$("#nt").value,body:$("#nb").value}});toast("Tangazo limetumwa");adminView()}catch(e){toast(e.message)}}}
+  if(tab==="orders"){const {orders}=await api("/admin/orders");
+    box.innerHTML=orders.length?`<div class="cards">`+orders.map((o,i)=>`<div class="match in" style="--i:${Math.min(i,8)}"><div class="row sp"><div class="who">${av(o.name)}<div><b>${esc(o.name)}</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis">${esc(o.email)}</div></div></div><span class="pill ${o.status==="approved"?"won":o.status==="rejected"?"lost":""}">${ORD[o.status]}</span></div>
+    <div class="row sp" style="margin-top:10px"><span><b class="num" style="font-size:22px;color:var(--ac)">${COIN} ${o.coins}</b> <span class="muted">· TSh ${o.price_tzs.toLocaleString()}</span></span><span class="muted">${fmt(o.created_at)}</span></div><div class="muted">Rejea: ${esc(o.reference)}</div>
+    ${o.status==="pending"?`<div class="row" style="margin-top:8px"><button class="sm" onclick="ord(${o.id},'approve')">Kubali</button><button class="bad sm" onclick="ord(${o.id},'reject')">Kataa</button></div>`:""}</div>`).join("")+`</div>`:'<div class="empty">'+IC.card+'<div>Hakuna oda bado.</div></div>'}
+  if(tab==="users"){const {users}=await api("/admin/users");
+    box.innerHTML=`<div class="cards">`+users.map((u,i)=>`<div class="match in" style="--i:${Math.min(i,8)}"><div class="row sp"><div class="who">${av(u.name)}<div><b>${esc(u.name)}</b><div class="muted" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</div></div></div><span class="pill ${u.premium?"free":""}">${u.role==="admin"?"Admin":u.premium?"Premium":"Kawaida"}</span></div>
+    <div class="muted" style="margin-top:6px">${u.premium_until?"Hadi "+fmtD(u.premium_until)+" · ":""}${u.is_active?"":"imesimamishwa · "}${COIN} ${u.coins}</div>
+    ${u.role==="admin"?"":`<div class="row" style="margin-top:8px"><button class="sm" onclick="prem(${u.id},7)">+7</button><button class="sm" onclick="prem(${u.id},30)">+30</button><button class="ghost sm" onclick="prem(${u.id},0)">Ondoa</button>
+    <button class="ghost sm" onclick="act(${u.id},${!u.is_active})">${u.is_active?"Simamisha":"Washa"}</button></div>
+    <div class="row" style="margin-top:6px"><input type="number" min="1" id="ca${u.id}" placeholder="Coins" style="width:96px;margin:0"><button class="sm" onclick="coinAmt(${u.id},1)">Ongeza</button><button class="bad sm" onclick="coinAmt(${u.id},-1)">Toa</button></div>
+    <div class="row" style="margin-top:6px"><button class="ghost sm" onclick="resetPw(${u.id})">Reset nenosiri</button><button class="bad sm" onclick="delUser(${u.id})">Futa akaunti</button></div>`}</div>`).join("")+`</div>`}}
+async function run(fn){try{await fn();adminView()}catch(e){toast(e.message)}}
+const mres=(id,r)=>run(()=>api(`/admin/matches/${id}/result`,{method:"POST",body:{result:r}}));
+const tst=(id,s)=>run(()=>api(`/admin/tips/${id}/status`,{method:"POST",body:{status:s}}));
+const del=id=>confirm("Futa mkeka huu?")&&run(()=>api("/admin/tips/"+id,{method:"DELETE"}));
+const prem=(id,d)=>run(()=>api(`/admin/users/${id}/premium`,{method:"POST",body:{days:d}}));
+const act=(id,a)=>run(()=>api(`/admin/users/${id}/active`,{method:"POST",body:{active:a}}));
+const ord=(id,a)=>run(()=>api(`/admin/orders/${id}/${a}`,{method:"POST"}));
+const coin=(id,n)=>run(()=>api(`/admin/users/${id}/coins`,{method:"POST",body:{amount:n}}));
+const coinAmt=(id,sign)=>{const v=parseInt($("#ca"+id).value);if(!v||v<=0)return toast("Weka kiasi cha coins");run(()=>api(`/admin/users/${id}/coins`,{method:"POST",body:{amount:sign*v}}))};
+async function resetPw(id){if(!confirm("Weka nenosiri jipya la muda kwa mtumiaji huyu? Atatolewa kwenye vifaa vyote."))return;
+  try{const r=await api(`/admin/users/${id}/reset-password`,{method:"POST"});prompt("Nenosiri la muda (mpe mtumiaji; atalibadilisha akiingia):",r.temp_password)}catch(e){toast(e.message)}}
+const delUser=id=>confirm("Futa akaunti hii kabisa? Historia yake ya coins na malipo pia itafutwa. Huwezi kurudisha.")&&run(()=>api("/admin/users/"+id,{method:"DELETE"}));
+function editTip(t){tab="new";adminView().then(()=>tipForm($("#ab"),t))}
+
+function matchRow(m={}){
+  const d=document.createElement("div");d.className="mrow";
+  d.innerHTML=`<div class="grid2"><input placeholder="Timu A" class="ta" value="${esc(m.team_a)}"><input placeholder="Timu B" class="tb" value="${esc(m.team_b)}"></div>
+  <input placeholder="Ligi" class="lg" value="${esc(m.league)}"><input type="datetime-local" class="ko" value="${esc((m.kickoff||"").slice(0,16))}">
+  <div class="grid2"><select class="mk">${MARKETS.map(x=>`<option ${x===m.market?"selected":""}>${x}</option>`).join("")}</select>
+  <input placeholder="Odds" class="od" type="number" step="0.01" min="1.01" value="${m.odds??""}"></div>
+  <input placeholder="Chaguo (mf. 2-1, kwa Correct Score / HT-FT)" class="pk" value="${esc(m.pick)}">
+  <button type="button" class="bad sm rm">Ondoa mechi</button>`;
+  d.dataset.id=m.id||"";d.dataset.res=m.result||"pending";return d}
+function tipForm(box,t){
+  box.innerHTML=`<label>Jina la mkeka</label><input id="ti" value="${esc(t?.title)}">
+  <label>Maelezo</label><textarea id="de" rows="3">${esc(t?.description)}</textarea>
+  <div class="grid2"><div><label>Tarehe</label><input id="da" type="date" value="${(t?.tip_date||new Date().toISOString()).slice(0,10)}"></div>
+  <div><label>Mkeka bure?</label><label class="row" style="color:var(--tx)"><input type="checkbox" id="fr" ${t?.is_free?"checked":""}> Ndiyo</label></div></div>
+  ${t?.status==="published"?'<label class="row" style="color:var(--tx)"><input type="checkbox" id="nc"> Tuma arifa ya mabadiliko kwa watumiaji</label>':""}
+  <label>Bei ya coins (0 = Premium pekee)</label><input id="cp" type="number" min="0" value="${t?.coin_price??0}">
+  <h2>Mechi</h2><div id="ms"></div><button class="ghost sm" id="add">+ Ongeza mechi</button>
+  <h2>Total Odds: <span id="tot" style="color:var(--ac)">1.00</span></h2>
+  <div class="row"><button id="sd" class="ghost">Hifadhi Draft</button><button id="sp">Chapisha</button></div>`;
+  const ms=$("#ms"),calc=()=>{let p=1,any=0;ms.querySelectorAll(".mrow").forEach(r=>{const o=parseFloat(r.querySelector(".od").value);if(o>1){p*=o;any=1}});$("#tot").textContent=(any?p:1).toFixed(2)};
+  const add=m=>{const r=matchRow(m);r.querySelector(".od").oninput=calc;r.querySelector(".rm").onclick=()=>{r.remove();calc()};ms.append(r);calc()};
+  (t?.matches?.length?t.matches:[{}]).forEach(add);$("#add").onclick=()=>add({});
+  const save=async status=>{try{
+    const body={title:$("#ti").value,description:$("#de").value,tip_date:$("#da").value,is_free:$("#fr").checked,coin_price:$("#cp").value,notify_change:!!$("#nc")?.checked,status,
+      matches:[...ms.querySelectorAll(".mrow")].map(r=>({team_a:r.querySelector(".ta").value,team_b:r.querySelector(".tb").value,league:r.querySelector(".lg").value,kickoff:r.querySelector(".ko").value,market:r.querySelector(".mk").value,odds:r.querySelector(".od").value,pick:r.querySelector(".pk").value,result:r.dataset.res}))};
+    await api(t?"/admin/tips/"+t.id:"/admin/tips",{method:t?"PUT":"POST",body});toast(status==="published"?"Imechapishwa":"Imehifadhiwa");tab="tips";adminView()}catch(e){toast(e.message)}};
+  $("#sd").onclick=()=>save(t?.status==="published"?"published":"draft");$("#sp").onclick=()=>save("published")}
+
+let deferred=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;setNav()});
+addEventListener("appinstalled",()=>{deferred=null;setNav();toast("App imesakinishwa")});
+async function installApp(){if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;setNav()}
+addEventListener("offline",()=>toast("Huna mtandao. Unatumia data iliyohifadhiwa."));
+addEventListener("online",()=>{toast("Mtandao umerudi");route()});
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+route();
+</script></body></html>
