@@ -7,6 +7,16 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.exceptions import HTTPException
 
 app = Flask(__name__)
+
+class _FixPath:
+    # Vercel inaweza kukata "/api" kwenye path; hii inairudisha ili njia za @app.get("/api/...") zipatikane
+    def __init__(self, inner): self.inner = inner
+    def __call__(self, environ, start_response):
+        p = environ.get("PATH_INFO", "") or "/"
+        if not p.startswith("/api"):
+            environ["PATH_INFO"] = "/api" + (p if p.startswith("/") else "/" + p)
+        return self.inner(environ, start_response)
+app.wsgi_app = _FixPath(app.wsgi_app)
 SECRET = os.environ.get("JWT_SECRET", "")
 DB_URL = os.environ.get("DATABASE_URL", "")
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "").strip().lower()
