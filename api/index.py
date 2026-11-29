@@ -46,7 +46,7 @@ def _sec(r):
 
 @app.errorhandler(Exception)
 def _fail(e):
-    if isinstance(e, HTTPException): return err(e.description, e.code)
+    if isinstance(e, HTTPException): return err(e.description + " | path=" + request.path, e.code)
     if isinstance(e, ValueError): return err(str(e))
     if isinstance(e, psycopg2.errors.UniqueViolation):
         db().rollback(); return err("Email hii imeshatumika", 409)
