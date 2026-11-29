@@ -291,9 +291,9 @@ table.gh tbody tr:nth-child(even) td{background:rgba(37,99,235,.04)}.dt{border-r
 .ib{width:44px;height:44px;padding:0;border-radius:14px;background:#fff;color:var(--navy);box-shadow:0 6px 16px -8px rgba(15,40,120,.4);font-size:22px;line-height:1;display:grid;place-items:center}
 .qa{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}.qa button{border-radius:99px;padding:9px 14px}
 .scrim{position:fixed;inset:0;background:rgba(10,25,70,.38);z-index:20}
-.drawer,.dots{position:fixed;z-index:21;background:#fff;box-shadow:0 24px 50px -14px rgba(10,30,100,.5);display:flex;flex-direction:column;gap:2px}
-.drawer{top:0;bottom:0;left:0;width:min(82vw,300px);padding:calc(18px + env(safe-area-inset-top)) 12px 18px;border-radius:0 28px 28px 0;animation:slin .2s ease-out}
-.dots{right:16px;top:calc(66px + env(safe-area-inset-top));min-width:220px;padding:8px;border-radius:20px;animation:dtin .15s ease-out}
+.abar{position:relative}.drawer,.dots{position:absolute;top:52px;z-index:21;background:#fff;box-shadow:0 24px 50px -14px rgba(10,30,100,.5);display:flex;flex-direction:column;gap:2px}
+.drawer{left:0;min-width:230px;padding:8px;border-radius:20px;animation:dtin .15s ease-out}
+.dots{right:0;min-width:220px;padding:8px;border-radius:20px;animation:dtin .15s ease-out}
 .scrim[hidden],.drawer[hidden],.dots[hidden]{display:none}
 .dh{font:800 17px var(--fd);color:var(--navy);padding:4px 12px 14px}
 .drawer button,.dots button{background:none;color:var(--tx);box-shadow:none;text-align:left;border-radius:14px;padding:13px 14px;font-weight:700;font-size:14px}
@@ -503,11 +503,11 @@ const bars=(a,c,L)=>{const {W,H,mx,n,x}=chartBase(a),bw=24;
 async function adminView(){
   const T=[["stats","📊 Muhtasari"],["new","➕ Mkeka mpya"],["tips","🗂 Simamia mikeka"],["orders","💳 Oda za malipo"],["users","👥 Watumiaji"],["prices","🏷 Bei na vifurushi"],["notify","📣 Tangazo"]],MN=T.slice(0,6);
   app.innerHTML=`<div class="ah in"><div><div class="eyebrow" style="text-transform:none;letter-spacing:.06em">Earth Prediction</div><h1>Dashibodi</h1></div><div class="muted" style="text-align:right">${new Date().toLocaleDateString("sw",{weekday:"long",day:"numeric",month:"long"})}</div></div>
-  <div class="abar"><button class="ib" id="hb" aria-label="Menyu">☰</button><b class="at">${(T.find(x=>x[0]===tab)||T[0])[1]}</b><button class="ib" id="dm" aria-label="Zaidi">⋮</button></div>
+  <div class="abar"><button class="ib" id="hb" aria-label="Menyu">☰</button><b class="at">${(T.find(x=>x[0]===tab)||T[0])[1]}</b><button class="ib" id="dm" aria-label="Zaidi">⋮</button><aside class="drawer" id="dr" hidden>${MN.map(([k,v])=>`<button data-t="${k}" class="${tab===k?"on":""}">${v}</button>`).join("")}</aside><div class="dots" id="dd" hidden><button data-a="notify">📣 Tangazo kwa wote</button><button data-a="app">📱 Tazama kama mtumiaji</button><button data-a="refresh">🔄 Onyesha upya</button><button data-a="pw">🔑 Badilisha nenosiri</button><button data-a="out">🚪 Toka</button></div></div>
   ${tab==="stats"?`<div class="qa"><button class="sm" data-t="new">➕ Mkeka mpya</button><button class="sm ghost" data-t="orders">💳 Oda</button><button class="sm ghost" data-t="tips">🗂 Mikeka</button></div>`:""}
   <div class="scrim" id="sc" hidden></div>
-  <aside class="drawer" id="dr" hidden><b class="dh">Earth Prediction · Admin</b>${MN.map(([k,v])=>`<button data-t="${k}" class="${tab===k?"on":""}">${v}</button>`).join("")}</aside>
-  <div class="dots" id="dd" hidden><button data-a="notify">📣 Tangazo kwa wote</button><button data-a="app">📱 Tazama kama mtumiaji</button><button data-a="refresh">🔄 Onyesha upya</button><button data-a="pw">🔑 Badilisha nenosiri</button><button data-a="out">🚪 Toka</button></div>
+
+
   <div id="ab"></div>`;
   {const dr=$("#dr"),sc=$("#sc"),dd=$("#dd"),shut=()=>{dr.hidden=sc.hidden=dd.hidden=true};
    $("#hb").onclick=()=>{shut();dr.hidden=sc.hidden=false};
