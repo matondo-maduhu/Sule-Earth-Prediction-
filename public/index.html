@@ -2,7 +2,7 @@
 <html lang="sw"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111612"><link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Mikeka ya michezo kila siku."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="earth"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>earth prediction</title>
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Mikeka ya michezo kila siku."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Earth Prediction"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>Earth Prediction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1410;--sf:#18201a;--sf2:#202a22;--ln:#2c382e;--tx:#eef0e8;--mu:#8d9a8b;--ac:#f2a33a;--won:#5fbf7f;--lost:#e5645a;--stub:96px;color-scheme:dark}
@@ -230,6 +230,23 @@ button.ghost svg{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
 }
 @media(min-width:1500px){#list{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.in{animation-delay:0s!important}}
+/* jedwali dogo la mkeka (mtindo wa GitHub) */
+.sw{margin:0}#list{align-items:start}
+.slip.open{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.dt{border:1px solid var(--ln);border-top:0;border-radius:0 0 14px 14px;background:var(--sf);padding:10px 10px 12px;margin-bottom:12px;animation:dtin .18s ease-out}
+.dt[hidden]{display:none}
+@keyframes dtin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.gw{overflow-x:auto;border:1px solid var(--ln);border-radius:8px}
+table.gh{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.35}
+table.gh th,table.gh td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+table.gh th{background:var(--sf2);color:var(--mu);font-weight:600;font-size:11.5px;white-space:nowrap}
+table.gh td .muted{font-size:11.5px}
+table.gh th.r,table.gh td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.gh tbody tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+table.gh tr:last-child td{border-bottom:0}
+table.gh tr.tot td{background:var(--sf2);font-weight:700}
+.dt .more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--ac);font-size:13px;font-weight:600;text-decoration:none}
+.dt .more svg{width:15px;height:15px}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script>
@@ -245,7 +262,7 @@ const pill=r=>`<span class="pill ${r}">${RES[r]||r}</span>`;
 const fmt=d=>d?new Date(d).toLocaleString("sw",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
 const fmtD=d=>d?new Date(d).toLocaleDateString("sw",{day:"numeric",month:"short",year:"numeric"}):"";
 const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const IC={home:ico('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),bell:ico('<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>'),user:ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),shield:ico('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'),lock:ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')};
+const IC={coin:COIN,home:ico('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),bell:ico('<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>'),user:ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),shield:ico('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'),lock:ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')};
 const hsh=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const ini=n=>{const w=String(n).trim().split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||"?").slice(0,2)).toUpperCase()};
 const av=(n,c="")=>`<span class="tb ${c}" style="--h:${(hsh(n)*47)%360}">${esc(ini(n))}</span>`;
@@ -260,9 +277,9 @@ const busy=()=>app.innerHTML='<div class="skel"></div><div class="skel"></div><d
 function setNav(){const h=location.hash||"#/";
   const on=href=>h===href||(href==="#/"&&h.startsWith("#/tip/"));
   const a=(href,ic,t,x="")=>`<a href="${href}" class="${on(href)?"on":""}" ${on(href)?'aria-current="page"':""}>${IC[ic]}<span>${t}${x}</span></a>`;
-  const bal=(deferred?`<button class="inst" onclick="installApp()">${IC.dl} Sakinisha</button>`:"")+(me?`<a class="bal" href="#/account">${COIN} <b>${me.coins}</b></a>`:"");
-  $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">earth prediction</div>`+a("#/","home","Mikeka")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+bal;
-  $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">earth prediction</div>`+bal}
+  const bal=(me?`<a class="bal" href="#/coins">${COIN} <b>${me.coins}</b></a>`:"");
+  $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">Prediction</div>`+a("#/","home","Mikeka")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+a(me?"#/coins":"#/login","coin","Coins")+bal;
+  $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">Prediction</div>`+bal}
 async function route(){
   busy();scrollTo(0,0);
   const hh=location.hash||"#/";if(token){try{const r0=await api("/me");me=r0.user}catch{token=null;localStorage.removeItem("t")}}
@@ -274,6 +291,7 @@ async function route(){
     if(h==="#/alerts")return me?await alertsView():authView();
     if(h==="#/login")return authView();
     if(h==="#/account")return me?await accountView():authView();
+    if(h==="#/coins")return me?await coinsView():authView();
     if(h==="#/admin")return me?.role==="admin"?await adminView():(location.hash="#/");
     return await listView();
   }catch(e){const off=!navigator.onLine||e instanceof TypeError;app.innerHTML=off?`<div class="empty">${IC.ball}<h2>Huna mtandao</h2><p class="muted" style="margin-bottom:14px">Washa data au Wi-Fi kisha jaribu tena.</p><button onclick="route()">Jaribu tena</button></div>`:`<p class="muted">${esc(e.message)}</p>`}}
@@ -298,13 +316,15 @@ const slip=(t,i=0)=>{const ms=t.matches||[],m=ms[0],rs=t.result==="won"||t.resul
   const legs=ms.length?ms.map(x=>`<i class="${x.result}"></i>`).join(""):Array(Math.min(t.match_count,8)).fill("<i></i>").join("");
   const lg=[...new Set(ms.map(x=>x.league).filter(Boolean))];
   const sub=rs==="won"?"Imeshinda":rs==="lost"?"Imepoteza":t.locked?"Imefungwa":k?rel(k):"Inasubiri";
-  return `<article class="slip in ${rs}${t.locked?" locked":""}" style="--i:${Math.min(i,8)}" role="link" tabindex="0" onkeydown="if(event.key==='Enter')this.click()" onclick="location.hash='#/tip/${t.id}'"><div class="main">
+  const tb=t.locked?"":`<div class="dt" hidden><div class="gw"><table class="gh"><thead><tr><th>Mechi</th><th>Chaguo</th><th class="r">Odds</th><th>Hali</th></tr></thead><tbody>${ms.map(x=>`<tr><td><b>${esc(x.team_a)} vs ${esc(x.team_b)}</b><br><span class="muted">${esc(x.league||"")} · ${fmt(x.kickoff)}</span></td><td>${esc(x.market)}${x.pick?" · "+esc(x.pick):""}</td><td class="r">${x.odds.toFixed(2)}</td><td>${pill(x.result)}</td></tr>`).join("")}<tr class="tot"><td colspan="2">Total odds</td><td class="r">${t.total_odds.toFixed(2)}</td><td>${pill(t.result||"pending")}</td></tr></tbody></table></div><a class="more" href="#/tip/${t.id}">Fungua mkeka kamili ${IC.arrow}</a></div>`;
+  return `<div class="sw"><article class="slip in ${rs}${t.locked?" locked":""}" style="--i:${Math.min(i,8)}" role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter')this.click()" onclick="slipTap(this,${t.id},${t.locked?1:0})"><div class="main">
   <div class="top"><span>${t.locked?"Premium":esc(lg[0]||"Mkeka")+(lg.length>1?" +"+(lg.length-1):"")}</span>${t.is_free?'<span class="pill free">Bure</span>':pill(t.result)}</div>
   <h3>${esc(t.title)}</h3>
   ${t.locked?`<div class="lockrow">${IC.lock}<span>Mechi zimefungwa</span>${t.coin_price?`<span class="cp">${COIN} ${t.coin_price}</span>`:'<span class="cp">Premium</span>'}</div>`
   :m?`<div class="pv"><span class="tbs">${av(m.team_a)}${av(m.team_b)}</span><span class="t">${esc(m.team_a)} vs ${esc(m.team_b)}${ms.length>1?` <b>+${ms.length-1}</b>`:""}</span></div>`:""}
   <div class="legs">${legs}<span class="muted">${t.match_count} mechi · ${fmtD(t.tip_date)}</span></div></div>
-  <div class="stub"><small class="k">ODDS</small><span class="o">${t.total_odds.toFixed(2)}</span><small class="s">${sub}</small></div></article>`};
+  <div class="stub"><small class="k">ODDS</small><span class="o">${t.total_odds.toFixed(2)}</span><small class="s">${sub}</small></div></article>${tb}</div>`};
+function slipTap(el,id,locked){if(locked){location.hash="#/tip/"+id;return}const d=el.parentNode.querySelector(".dt");if(!d)return;const o=d.hidden;d.hidden=!o;el.classList.toggle("open",o);el.setAttribute("aria-expanded",o)}
 function drawFeed(){
   const F={all:"Zote",pending:"Zinasubiri",won:"Zilizoshinda",lost:"Zilizopoteza"},T=home.tips;
   const shown=T.filter(t=>flt==="all"||t.result===flt);
@@ -329,7 +349,7 @@ async function tipView(id){
 
 function authView(mode="login"){
   const reg=mode==="register";
-  app.innerHTML=`<div class="hero"><div class="brand" style="font-size:28px"><img src="/icon.svg" alt="">earth prediction</div><p class="muted" style="margin-top:6px">Mikeka ya michezo kila siku. Ingia au jisajili kufungua mikeka.</p></div><h1>${reg?"Jisajili":"Ingia"}</h1>
+  app.innerHTML=`<div class="hero"><div class="brand" style="font-size:28px"><img src="/icon.svg" alt="">Earth Prediction</div><p class="muted" style="margin-top:6px">Mikeka ya michezo kila siku. Ingia au jisajili kufungua mikeka.</p></div><h1>${reg?"Jisajili":"Ingia"}</h1>
   ${reg?'<label>Jina</label><input id="n" autocomplete="name">':""}
   <label>Email</label><input id="e" type="email" autocomplete="email">
   <label>Nenosiri</label><input id="p" type="password" autocomplete="${reg?"new":"current"}-password">
@@ -358,29 +378,34 @@ function pwView(forced){
     token=r.token;localStorage.setItem("t",token);me=r.user;toast("Nenosiri limebadilishwa");location.hash="#/";route()}catch(e){toast(e.message)}};
   if(!forced)$("#bk").onclick=()=>location.hash="#/account"}
 async function pollOrder(id,n=0){
-  if(!location.hash.startsWith("#/account"))return;
+  if(!/^#\/(account|coins)/.test(location.hash))return;
   try{const r=await api("/coins/orders/"+id);
-    if(r.status==="approved"){me.coins=r.coins;toast("Malipo yamepokelewa. Coins zimeongezwa!");return accountView()}
-    if(r.status==="rejected"){toast("Malipo hayakukamilika");return accountView()}
+    if(r.status==="approved"){me.coins=r.coins;toast("Malipo yamepokelewa. Coins zimeongezwa!");return route()}
+    if(r.status==="rejected"){toast("Malipo hayakukamilika");return route()}
   }catch(e){}
   if(n<45)setTimeout(()=>pollOrder(id,n+1),4000);
-  else{const s=$("#pst");if(s)s.textContent="Bado tunasubiri. Ukilipa, coins zitaongezwa zenyewe; fungua Akaunti tena baadaye."}}
-async function accountView(){
+  else{const s=$("#pst");if(s)s.textContent="Bado tunasubiri. Ukilipa, coins zitaongezwa zenyewe; fungua Coins tena baadaye."}}
+async function coinsView(){
   const w=await api("/wallet");me.coins=w.coins;
-  app.innerHTML=`<h1>Akaunti</h1><div class="match"><b>${esc(me.name)}</b><div class="muted">${esc(me.email)}</div>
-  <div style="margin-top:8px">${me.role==="admin"?"Admin":me.premium?`Premium hadi ${fmtD(me.premium_until)}`:"Akaunti ya kawaida"}</div></div>
+  app.innerHTML=`<h1>Coins</h1>
   <div class="balcard">${COIN}<span class="num">${w.coins}</span><span class="muted">coins</span></div>
   <label>Chagua kifurushi</label><input type="hidden" id="pk" value="${w.packages[0]?.id??""}"><div class="pk">${w.packages.map((p,i)=>`<button type="button" class="tile${i?"":" on"}" data-p="${p.id}"><b class="num">${COIN} ${p.coins}</b><small>TSh ${p.price_tzs.toLocaleString()}</small></button>`).join("")}</div>
   <label>Namba ya simu ya kulipia</label><input id="ph" type="tel" inputmode="tel" placeholder="0712345678" autocomplete="tel">
   <label>Mtandao</label><select id="pv"><option value="">Tambua automatically</option><option>Mpesa</option><option>Tigo</option><option>Airtel</option><option>Halopesa</option><option>Azampesa</option></select>
   <button id="buy">Lipa sasa</button><div id="pst" class="muted" style="margin-top:8px"></div>
   ${w.orders.length?`<h2>Maombi yako</h2>`+w.orders.map(o=>`<div class="match row sp"><span>${o.coins} coins · TSh ${o.price_tzs.toLocaleString()}</span><span class="pill ${o.status==="approved"?"won":o.status==="rejected"?"lost":""}">${ORD[o.status]}</span></div>`).join(""):""}
-  ${w.history.length?`<h2>Historia ya coins</h2>`+w.history.map(h=>`<div class="match row sp"><span>${esc(h.note||h.kind)}</span><b style="color:${h.amount>0?"var(--won)":"var(--lost)"}">${h.amount>0?"+":""}${h.amount}</b></div>`).join(""):""}
-  <div class="row" style="margin-top:16px"><button class="ghost" onclick="location.hash='#/password'">Badilisha nenosiri</button><button class="ghost" id="out">Toka</button></div>`;
+  ${w.history.length?`<h2>Historia ya coins</h2>`+w.history.map(h=>`<div class="match row sp"><span>${esc(h.note||h.kind)}</span><b style="color:${h.amount>0?"var(--won)":"var(--lost)"}">${h.amount>0?"+":""}${h.amount}</b></div>`).join(""):""}`;
   app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{$("#pk").value=b.dataset.p;app.querySelectorAll(".tile").forEach(x=>x.classList.toggle("on",x===b))});
   $("#buy").onclick=async()=>{const b=$("#buy");b.disabled=true;try{
     const r=await api("/coins/buy",{method:"POST",body:{package_id:$("#pk").value,phone:$("#ph").value,provider:$("#pv").value}});
-    $("#pst").textContent="Angalia simu yako na uthibitishe malipo kwa PIN...";pollOrder(r.order_id)}catch(e){toast(e.message);b.disabled=false}};
+    $("#pst").textContent="Angalia simu yako na uthibitishe malipo kwa PIN...";pollOrder(r.order_id)}catch(e){toast(e.message);b.disabled=false}}}
+
+async function accountView(){
+  const w=await api("/wallet");me.coins=w.coins;
+  app.innerHTML=`<h1>Akaunti</h1><div class="match"><b>${esc(me.name)}</b><div class="muted">${esc(me.email)}</div>
+  <div style="margin-top:8px">${me.role==="admin"?"Admin":me.premium?`Premium hadi ${fmtD(me.premium_until)}`:"Akaunti ya kawaida"}</div></div>
+  <a class="balcard" href="#/coins" style="text-decoration:none;color:inherit">${COIN}<span class="num">${w.coins}</span><span class="muted">coins · Nunua zaidi</span></a>
+  <div class="row" style="margin-top:16px"><button class="ghost" onclick="location.hash='#/password'">Badilisha nenosiri</button><button class="ghost" id="out">Toka</button></div>`;
   $("#out").onclick=()=>{token=null;me=null;localStorage.removeItem("t");location.hash="#/";route()}}
 
 const b64u=k=>{const r=atob((k+"=".repeat((4-k.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -419,7 +444,7 @@ const bars=(a,c,L)=>{const {W,H,mx,n,x}=chartBase(a),bw=24;
   return `<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="Chati ya siku 7">${a.map((v,i)=>{const h=Math.max(3,v/mx*(H-50)),by=H-24-h;return `<rect x="${(x(i)-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="5" fill="${c}" opacity="${i===n-1?1:.55}"/><text x="${x(i).toFixed(1)}" y="${(by-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${i===n-1?c:"#8d9a8b"}">${v}</text><text x="${x(i).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="9.5" fill="#8d9a8b">${L[i]}</text>`}).join("")}</svg>`};
 async function adminView(){
   const T=[["stats","Muhtasari"],["new","Mkeka mpya"],["tips","Simamia"],["notify","Tangazo"],["orders","Oda"],["users","Watumiaji"]];
-  app.innerHTML=`<div class="ah in"><div><div class="eyebrow" style="text-transform:none;letter-spacing:.06em">earth prediction</div><h1>Dashibodi</h1></div><div class="muted" style="text-align:right">${new Date().toLocaleDateString("sw",{weekday:"long",day:"numeric",month:"long"})}</div></div>
+  app.innerHTML=`<div class="ah in"><div><div class="eyebrow" style="text-transform:none;letter-spacing:.06em">Earth Prediction</div><h1>Dashibodi</h1></div><div class="muted" style="text-align:right">${new Date().toLocaleDateString("sw",{weekday:"long",day:"numeric",month:"long"})}</div></div>
   <div class="seg" role="tablist">${T.map(([k,v])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?"on":""}" data-t="${k}">${v}</button>`).join("")}</div><div id="ab"></div>`;
   app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{tab=b.dataset.t;adminView()});
   const box=$("#ab");

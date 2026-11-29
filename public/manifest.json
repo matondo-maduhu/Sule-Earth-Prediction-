@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "earth prediction",
-  "short_name": "earth",
+  "name": "Earth Prediction",
+  "short_name": "Earth Prediction",
   "description": "Mikeka ya michezo kila siku.",
   "lang": "sw",
   "start_url": "/?source=pwa",
@@ -10,15 +10,56 @@
   "orientation": "portrait",
   "background_color": "#0f1410",
   "theme_color": "#0f1410",
-  "categories": ["sports", "entertainment"],
+  "categories": [
+    "sports",
+    "entertainment"
+  ],
   "icons": [
-    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    {"name": "mikeka", "url": "/#/", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
-    {"name": "arifa", "url": "/#/alerts", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}
+    {
+      "name": "mikeka",
+      "url": "/#/",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "arifa",
+      "url": "/#/alerts",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
