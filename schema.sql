@@ -120,3 +120,17 @@ ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 -- Usimamizi wa watumiaji (reset nenosiri)
 ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_pw BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INT NOT NULL DEFAULT 0;
+
+-- Vifurushi vya Unlimited (wiki / mwezi / miezi 3): Admin anaweza kubadilisha kwenye app (Admin > Bei)
+CREATE TABLE IF NOT EXISTS plans (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  days INT NOT NULL CHECK (days > 0),
+  price_tzs INT NOT NULL CHECK (price_tzs > 0),
+  active BOOLEAN NOT NULL DEFAULT TRUE
+);
+ALTER TABLE plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE coin_orders ADD COLUMN IF NOT EXISTS plan_days INT;
+INSERT INTO plans(name, days, price_tzs)
+SELECT * FROM (VALUES ('Wiki 1',7,5000),('Mwezi 1',30,15000),('Miezi 3',90,35000)) v
+WHERE NOT EXISTS (SELECT 1 FROM plans);
