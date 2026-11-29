@@ -230,13 +230,28 @@ def unlock(tid):
     db().commit()
     return jsonify(ok=True, coins=row["coins"])
 
+def get_plans():
+    try: return q("select id,name,days,price_tzs from plans where active order by days")
+    except psycopg2.errors.UndefinedTable:
+        db().rollback(); return []  # schema.sql haijaendeshwa bado
+
+def fulfill(o, note):
+    """Kamilisha oda iliyolipwa: Unlimited (siku) au coins."""
+    if o.get("plan_days"):
+        q("""update users set premium_until = greatest(coalesce(premium_until, now()), now()) + (%s || ' days')::interval
+             where id=%s""", (str(o["plan_days"]), o["user_id"]))
+    else:
+        q("update users set coins=coins+%s where id=%s", (o["coins"], o["user_id"]))
+        q("insert into coin_tx(user_id,amount,kind,note) values(%s,%s,'purchase',%s)", (o["user_id"], o["coins"], note))
+
 @app.get("/api/wallet")
 @need("user")
 def wallet():
     u = g.user
     return jsonify(coins=u["coins"],
         packages=q("select id,coins,price_tzs from coin_packages where active order by price_tzs"),
-        orders=q("select id,coins,price_tzs,reference,status,created_at from coin_orders where user_id=%s order by id desc limit 10", (u["id"],)),
+        plans=get_plans(),
+        orders=q("select id,coins,plan_days,price_tzs,reference,status,created_at from coin_orders where user_id=%s order by id desc limit 10", (u["id"],)),
         history=q("select amount,kind,note,created_at from coin_tx where user_id=%s order by id desc limit 15", (u["id"],)))
 
 def gateway():
@@ -259,9 +274,7 @@ def settle(ext_id, ok):
           ("approved" if ok else "rejected", ext_id), one=True)
     if not o:
         db().rollback(); return False
-    if ok:
-        q("update users set coins=coins+%s where id=%s", (o["coins"], o["user_id"]))
-        q("insert into coin_tx(user_id,amount,kind,note) values(%s,%s,'purchase',%s)", (o["user_id"], o["coins"], "Malipo #%d" % o["id"]))
+    if ok: fulfill(o, "Malipo #%d" % o["id"])
     db().commit()
     return True
 
@@ -269,10 +282,12 @@ def settle(ext_id, ok):
 @need("user")
 def buy():
     d = request.get_json(silent=True) or {}
-    try: pid = int(d.get("package_id"))
+    plan = d.get("plan_id") not in (None, "")
+    try: pid = int(d.get("plan_id") if plan else d.get("package_id"))
     except (TypeError, ValueError): raise ValueError("Chagua kifurushi")
-    p = q("select * from coin_packages where id=%s and active", (pid,), one=True)
+    p = q("select * from %s where id=%%s and active" % ("plans" if plan else "coin_packages"), (pid,), one=True)
     if not p: raise ValueError("Kifurushi hakipatikani")
+    p_coins, p_days = (0, p["days"]) if plan else (p["coins"], None)
     phone = norm_phone(d.get("phone"))
     prov = d.get("provider") if d.get("provider") in PROVIDERS else None
     u = g.user
@@ -280,8 +295,8 @@ def buy():
          (u["id"],), one=True)["c"] >= 3:
         raise ValueError("Una malipo yanayosubiri. Subiri dakika chache kisha ujaribu tena.")
     ext = "EP" + secrets.token_hex(8)
-    o = q("insert into coin_orders(user_id,coins,price_tzs,reference,external_id) values(%s,%s,%s,%s,%s) returning id",
-          (u["id"], p["coins"], p["price_tzs"], ext, ext), one=True, commit=True)
+    o = q("insert into coin_orders(user_id,coins,plan_days,price_tzs,reference,external_id) values(%s,%s,%s,%s,%s,%s) returning id",
+          (u["id"], p_coins, p_days, p["price_tzs"], ext, ext), one=True, commit=True)
     try:
         col = gateway().create_collection(account_number=phone, amount=p["price_tzs"], external_id=ext,
                                           customer_name=u["name"][:40], **({"provider": prov} if prov else {}))
@@ -474,7 +489,7 @@ def set_active(uid):
 @app.get("/api/admin/orders")
 @need("admin")
 def admin_orders():
-    return jsonify(orders=q("""select o.id,o.coins,o.price_tzs,o.reference,o.status,o.created_at,u.name,u.email
+    return jsonify(orders=q("""select o.id,o.coins,o.plan_days,o.price_tzs,o.reference,o.status,o.created_at,u.name,u.email
         from coin_orders o join users u on u.id=o.user_id
         order by (o.status='pending') desc, o.id desc limit 100"""))
 
@@ -486,11 +501,55 @@ def order_act(oid, act):
           ("approved" if act == "approve" else "rejected", oid), one=True)
     if not o:
         db().rollback(); return err("Ombi limeshashughulikiwa au halipo", 404)
-    if act == "approve":
-        q("update users set coins=coins+%s where id=%s", (o["coins"], o["user_id"]))
-        q("insert into coin_tx(user_id,amount,kind,note) values(%s,%s,'purchase',%s)", (o["user_id"], o["coins"], "Oda #%d" % oid))
+    if act == "approve": fulfill(o, "Oda #%d" % oid)
     db().commit()
     return jsonify(ok=True)
+
+def _int(d, k, label, lo, hi):
+    try: v = int(d.get(k))
+    except (TypeError, ValueError): raise ValueError(label + " si sahihi")
+    if not lo <= v <= hi: raise ValueError(label + " si sahihi")
+    return v
+
+@app.get("/api/admin/prices")
+@need("admin")
+def admin_prices():
+    return jsonify(packages=q("select * from coin_packages order by price_tzs"), plans=get_all_plans())
+
+def get_all_plans():
+    try: return q("select * from plans order by days")
+    except psycopg2.errors.UndefinedTable:
+        db().rollback(); raise ValueError("Endesha schema.sql kwenye Supabase kwanza (meza ya plans haipo)")
+
+@app.post("/api/admin/packages")
+@need("admin")
+def save_package():
+    d = request.get_json(silent=True) or {}
+    coins, price, act = _int(d, "coins", "Coins", 1, 1000000), _int(d, "price_tzs", "Bei", 1, 100000000), bool(d.get("active", True))
+    if d.get("id"): q("update coin_packages set coins=%s,price_tzs=%s,active=%s where id=%s", (coins, price, act, int(d["id"])), commit=True)
+    else: q("insert into coin_packages(coins,price_tzs,active) values(%s,%s,%s)", (coins, price, act), commit=True)
+    return jsonify(ok=True)
+
+@app.post("/api/admin/plans")
+@need("admin")
+def save_plan():
+    d = request.get_json(silent=True) or {}
+    name = (d.get("name") or "").strip()[:30]
+    if not name: raise ValueError("Weka jina la kifurushi")
+    days, price, act = _int(d, "days", "Siku", 1, 3650), _int(d, "price_tzs", "Bei", 1, 100000000), bool(d.get("active", True))
+    if d.get("id"): q("update plans set name=%s,days=%s,price_tzs=%s,active=%s where id=%s", (name, days, price, act, int(d["id"])), commit=True)
+    else: q("insert into plans(name,days,price_tzs,active) values(%s,%s,%s,%s)", (name, days, price, act), commit=True)
+    return jsonify(ok=True)
+
+@app.post("/api/admin/packages/<int:pid>/delete")
+@need("admin")
+def del_package(pid):
+    q("delete from coin_packages where id=%s", (pid,), commit=True); return jsonify(ok=True)
+
+@app.post("/api/admin/plans/<int:pid>/delete")
+@need("admin")
+def del_plan(pid):
+    q("delete from plans where id=%s", (pid,), commit=True); return jsonify(ok=True)
 
 @app.post("/api/admin/users/<int:uid>/coins")
 @need("admin")
