@@ -71,13 +71,31 @@ def _fail(e):
     if isinstance(e, psycopg2.errors.UniqueViolation):
         db().rollback(); return err("Email hii imeshatumika", 409)
     app.logger.exception(e)
-    return err("Hitilafu ya seva", 500)
+    if isinstance(e, RuntimeError): return err("Hitilafu ya seva: " + str(e), 500)  # makosa ya usanidi (config)
+    return err("Hitilafu ya seva (%s)" % type(e).__name__, 500)
+
+# ---------- health (uchunguzi wa haraka: fungua /api/health kwenye browser) ----------
+@app.get("/api/health")
+def health():
+    out = {"jwt_secret": "missing" if not SECRET else ("short" if len(SECRET) < 16 else "ok"),
+           "database_url": "set" if DB_URL else "missing", "admin_email": "set" if ADMIN_EMAIL else "missing"}
+    try:
+        q("select 1")
+        out["database"] = "ok"
+        try: q("select lang from users limit 1"); out["schema_lang"] = "ok"
+        except psycopg2.errors.UndefinedColumn: db().rollback(); out["schema_lang"] = "missing (run schema.sql)"
+        except psycopg2.errors.UndefinedTable: db().rollback(); out["schema_lang"] = "users table missing (run schema.sql)"
+    except Exception as e:
+        out["database"] = "error: " + type(e).__name__
+    return jsonify(out)
 
 # ---------- auth ----------
 def _check_secret():
     # Bila JWT_SECRET imara, mtu yeyote angeweza kutengeneza token bandia (hata ya Admin)
+    if not SECRET:
+        raise RuntimeError("JWT_SECRET haijawekwa kwenye Vercel Environment Variables")
     if len(SECRET) < 16:
-        raise RuntimeError("JWT_SECRET haijawekwa au ni fupi (weka herufi 16+ kwenye Vercel Environment Variables)")
+        app.logger.warning("JWT_SECRET ni fupi; tumia herufi 32+ kwa usalama")
 
 def make_token(u):
     _check_secret()
