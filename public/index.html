@@ -278,12 +278,19 @@ button.ghost{background:#fff;color:var(--tx);border:1px solid var(--ln);box-shad
 .balcard{padding:18px 22px;border-radius:28px;background:linear-gradient(135deg,#0a2490,#2563eb);color:#fff;box-shadow:0 18px 34px -18px rgba(37,99,235,.75)}.balcard .num{color:var(--gold);font-size:44px}.balcard .muted{color:rgba(255,255,255,.85)}.balcard .coin{width:54px;height:54px}
 table.gh tbody tr:nth-child(even) td{background:rgba(37,99,235,.04)}.dt{border-radius:0 0 24px 24px}
 @media(max-width:899px){
- main{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
- nav{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px;border:0;border-radius:36px;background:rgba(255,255,255,.97);box-shadow:0 18px 40px -14px rgba(15,40,120,.45);align-items:center;gap:2px}
- nav a{padding:8px 4px;border-radius:28px;color:#4d5b7c;font-size:11px;font-weight:700}nav a::before{display:none}
- nav a.on{background:var(--navy);color:#fff}nav a.on svg{transform:none}
- nav a.cn{flex:0 0 66px;width:66px;height:66px;margin-top:-34px;padding:0;gap:0;justify-content:center;border-radius:50%;background:linear-gradient(145deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 12px 24px -8px rgba(37,99,235,.7),0 0 0 6px #fff}
- nav a.cn.on{background:linear-gradient(145deg,#0b1f6b,#2563eb)}nav a.cn svg{width:28px;height:28px}nav a.cn span{font-size:10px}
+ main{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ /* bottom nav: ndogo, imeshikamana chini kabisa */
+ nav{left:0;right:0;bottom:0;padding:5px 8px calc(5px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);box-shadow:0 -1px 0 rgba(15,40,120,.06),0 -10px 28px -12px rgba(15,40,120,.28);align-items:stretch;gap:2px}
+ nav a{padding:5px 2px 4px;gap:1px;border-radius:14px;color:#6b7898;font-size:10px;font-weight:700;letter-spacing:.01em;min-width:0}
+ nav a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ nav a::before{display:none}
+ nav a svg{width:21px;height:21px}
+ nav a.on{background:rgba(37,99,235,.11);color:#1d4ed8}nav a.on svg{transform:none}
+ nav a:active{transform:scale(.94)}
+ nav a .pill,nav a .pill.free{position:absolute;top:1px;left:calc(50% + 3px);padding:1px 5px;min-width:16px;text-align:center;font-size:9px;line-height:1.35;border:2px solid #fff;border-radius:99px;background:#e0443a;color:#fff;box-shadow:none}
+ nav a .coin{width:21px;height:21px}
+ nav a.cn svg:not(.coin){width:30px;height:30px;padding:6px;border-radius:11px;background:linear-gradient(145deg,#1d4ed8,#3b82f6);color:#fff;box-shadow:0 6px 12px -6px rgba(37,99,235,.7)}
+ nav a.cn.on{background:rgba(37,99,235,.11);color:#1d4ed8}
 }
 
 /* admin: hamburger, dots 3, quick actions */
@@ -372,7 +379,7 @@ const IC={coin:COIN,home:ico('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),
 const hsh=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const ini=n=>{const w=String(n).trim().split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||"?").slice(0,2)).toUpperCase()};
 const av=(n,c="")=>`<span class="tb ${c}" style="--h:${(hsh(n)*47)%360}">${esc(ini(n))}</span>`;
-Object.assign(IC,{dl:ico('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),flame:ico('<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'),clock:ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),arrow:ico('<path d="M5 12h14M13 6l6 6-6 6"/>'),share:ico('<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>'),back:ico('<path d="M15 5l-7 7 7 7"/>'),
+Object.assign(IC,{hist:ico('<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 7v5l3 2"/>'),dl:ico('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),flame:ico('<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'),clock:ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),arrow:ico('<path d="M5 12h14M13 6l6 6-6 6"/>'),share:ico('<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>'),back:ico('<path d="M15 5l-7 7 7 7"/>'),
  eye:ico('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),doc:ico('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>'),hour:ico('<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9"/>'),card:ico('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'),star:ico('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),ball:ico('<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4.2H9.8L8.5 10.5zM12 3v5M3.5 10l5 .5M20.5 10l-5 .5M7 19l2.8-4.3M17 19l-2.8-4.3"/>')});
 /* ---------- dialogi maalum (badala ya alert/confirm/prompt za browser) ---------- */
 function dlg(o){return new Promise(res=>{
@@ -412,7 +419,7 @@ function setNav(){const h=location.hash||"#/";if(me?.role==="admin")return admin
   const a=(href,ic,t,x="")=>`<a href="${href}" class="${on(href)?"on":""}" ${on(href)?'aria-current="page"':""}>${IC[ic]}<span>${t}${x}</span></a>`;
   const bal=(me?`<a class="bal" href="#/coins">${COIN} <b>${me.coins}</b></a>`:"");
   const cn=`<a href="${me?"#/coins":"#/login"}" class="cn ${on("#/coins")?"on":""}" aria-label="Coins">${IC.coin}<span>Coins</span></a>`;
-  $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">Prediction</div>`+a("#/","home","Mikeka")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+cn+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+bal;
+  $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">Prediction</div>`+a("#/","home","Mikeka")+a("#/history","hist","Historia")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+cn+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+bal;
   $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">Prediction</div>`+bal}
 async function route(){
   busy();scrollTo(0,0);
@@ -423,6 +430,7 @@ async function route(){
     if(me?.must_change)return pwView(true);
     if(h==="#/password")return me?pwView(false):authView();
     if(h.startsWith("#/tip/"))return await tipView(h.split("/")[2]);
+    if(h==="#/history")return await historyView();
     if(h==="#/alerts")return me?await alertsView():authView();
     if(h==="#/login")return authView();
     if(h==="#/account")return me?await accountView():authView();
@@ -451,7 +459,7 @@ const wallet=()=>me?`<a class="wallet in" href="#/coins" style="--i:1">${COIN}<d
 const slip=(t,i=0)=>{const ms=t.matches||[],m=ms[0],rs=t.result==="won"||t.result==="lost"?t.result:"",k=nextKick(t);
   const legs=ms.length?ms.map(x=>`<i class="${x.result}"></i>`).join(""):Array(Math.min(t.match_count,8)).fill("<i></i>").join("");
   const lg=[...new Set(ms.map(x=>x.league).filter(Boolean))];
-  const sub=rs==="won"?"Imeshinda":rs==="lost"?"Imepoteza":t.locked?(t.closed?"Mauzo yamefungwa":"Imefungwa"):k?rel(k):"Inasubiri";
+  const sub=rs==="won"?"Imeshinda":rs==="lost"?"Imepoteza":t.past?(t.result==="pending"?"Inasubiri matokeo":RES[t.result]||"Imekamilika"):t.locked?(t.closed?"Mauzo yamefungwa":"Imefungwa"):k?rel(k):"Inasubiri";
   const tb=t.locked?"":`<div class="dt" hidden><div class="gw"><table class="gh"><thead><tr><th>Mechi</th><th>Chaguo</th><th class="r">Odds</th><th>Hali</th></tr></thead><tbody>${ms.map(x=>`<tr><td><b>${esc(x.team_a)} vs ${esc(x.team_b)}</b><br><span class="muted">${esc(x.league||"")} · ${fmt(x.kickoff)}</span></td><td>${esc(x.market)}${x.pick?" · "+esc(x.pick):""}</td><td class="r">${x.odds.toFixed(2)}</td><td>${pill(x.result)}</td></tr>`).join("")}<tr class="tot"><td colspan="2">Total odds</td><td class="r">${t.total_odds.toFixed(2)}</td><td>${pill(t.result||"pending")}</td></tr></tbody></table></div><a class="more" href="#/tip/${t.id}">Fungua mkeka kamili ${IC.arrow}</a></div>`;
   return `<div class="sw"><article class="slip in ${rs}${t.locked?" locked":""}" style="--i:${Math.min(i,8)}" role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter')this.click()" onclick="slipTap(this,${t.id},${t.locked?1:0})"><div class="main">
   <div class="top"><span>${t.locked?"Premium":esc(lg[0]||"Mkeka")+(lg.length>1?" +"+(lg.length-1):"")}</span>${t.is_free?'<span class="pill free">Bure</span>':pill(t.result)}</div>
@@ -472,12 +480,31 @@ function renderHome(anim){
   drawFeed();if(anim)countUp()}
 async function listView(){const [{tips},st]=await Promise.all([api("/tips"),api("/stats")]);home={tips,st};renderHome(true)}
 
+let hist={flt:"all",tips:[],more:false,counts:{all:0,won:0,lost:0,pending:0}};
+async function histLoad(reset){
+  const page=reset?0:Math.ceil(hist.tips.length/15);
+  const r=await api(`/history?result=${hist.flt}&page=${page}`);
+  hist.tips=reset?r.tips:hist.tips.concat(r.tips);hist.more=r.more;hist.counts=r.counts}
+function drawHist(){
+  const F={all:"Zote",pending:"Zinasubiri",won:"Zilizoshinda",lost:"Zilizopoteza"},c=hist.counts,d=c.won+c.lost,rate=d?Math.round(100*c.won/d):null;
+  $("#hv").innerHTML=`<div class="hi" style="margin-bottom:14px"><div class="kp"><div><b class="w">${c.won}</b><span>Zimeshinda</span></div><div><b class="l">${c.lost}</b><span>Zimepoteza</span></div><div><b>${rate==null?"–":rate+"%"}</b><span>Win rate</span></div></div></div>
+  <div class="chips">${Object.entries(F).map(([k,v])=>`<button class="chip ${hist.flt===k?"on":""}" data-f="${k}">${v}<span class="n">${c[k]}</span></button>`).join("")}</div>
+  <div id="list">${hist.tips.length?hist.tips.map(slip).join(""):`<div class="empty">${IC.ball}<div>Hakuna mikeka ya zamani hapa bado.</div></div>`}</div>
+  ${hist.more?'<button class="ghost" id="hm" style="width:100%;margin:6px 0 14px">Pakia zaidi</button>':""}
+  ${me?"":`<div class="match" style="text-align:center"><b>Unataka mikeka ya leo?</b><div class="muted" style="margin:6px 0 12px">Jisajili bure kuona na kufungua mikeka mipya.</div><button onclick="location.hash='#/login'">Ingia / Jisajili</button></div>`}`;
+  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=async()=>{if(hist.flt===b.dataset.f)return;hist.flt=b.dataset.f;
+    try{await histLoad(true);drawHist()}catch(e){toast(e.message)}});
+  const m=$("#hm");if(m)m.onclick=async()=>{m.disabled=true;try{await histLoad(false);drawHist()}catch(e){toast(e.message);m.disabled=false}}}
+async function historyView(){
+  hist.flt="all";await histLoad(true);
+  app.innerHTML=`<h1>Historia</h1><p class="muted" style="margin:-2px 0 14px">Mikeka iliyokwisha kuchezwa na matokeo yake.</p><div id="hv"></div>`;drawHist()}
+
 async function tipView(id){
   const {tip:t}=await api("/tips/"+id);const rise=fresh===t.id;fresh=0;
   const mc=(m,i)=>`<div class="match mc2 ${m.result}${rise?" rise":" in"}" style="${rise?`animation-delay:${i*90}ms`:`--i:${i}`}"><div class="row sp"><span class="lgc">${esc(m.league)}</span><span class="ko">${IC.clock} ${fmt(m.kickoff)}</span></div>
     <div class="mt"><div class="tm">${av(m.team_a,"lg")}<span>${esc(m.team_a)}</span></div><span class="vs">VS</span><div class="tm">${av(m.team_b,"lg")}<span>${esc(m.team_b)}</span></div></div>
     <div class="pickbar"><div><small>CHAGUO</small><b>${esc(m.market)}${m.pick?" · "+esc(m.pick):""}</b></div><div class="po"><small>ODDS</small><b>${m.odds.toFixed(2)}</b></div></div><div class="rb">${pill(m.result)}</div></div>`;
-  app.innerHTML=`<div class="tipv"><div class="row sp tvh"><a href="${me?.role==="admin"?"#/admin/tips":"#/"}" class="back">${IC.back} ${me?.role==="admin"?"Simamia":"Mikeka"}</a><button class="ghost sm" id="sh">${IC.share} Shiriki</button></div>
+  app.innerHTML=`<div class="tipv"><div class="row sp tvh"><a href="${me?.role==="admin"?"#/admin/tips":t.past?"#/history":"#/"}" class="back">${IC.back} ${me?.role==="admin"?"Simamia":t.past?"Historia":"Mikeka"}</a><button class="ghost sm" id="sh">${IC.share} Shiriki</button></div>
   <div class="slip in ${t.result==="won"||t.result==="lost"?t.result:""}" style="margin:10px 0 14px;cursor:default"><div class="main"><div class="top"><span>${fmtD(t.tip_date)}</span>${t.is_free?'<span class="pill free">Bure</span>':pill(t.result)}</div><h3 style="white-space:normal;font-size:27px">${esc(t.title)}</h3><div class="muted">Mechi ${t.match_count}</div></div><div class="stub"><small class="k">TOTAL ODDS</small><span class="o">${t.total_odds.toFixed(2)}</span></div></div>`
   +(t.locked?`<div class="blur">${Array(Math.min(t.match_count,3)).fill(0).map(()=>'<div class="match"><b>Timu A vs Timu B</b><div>Soko · 1.00</div></div>').join("")}</div>${lockBox(t)}`
   :(t.description?`<p class="in" style="margin:0 0 12px;color:var(--mu)">${esc(t.description)}</p>`:"")+t.matches.map(mc).join(""))+`</div>`;

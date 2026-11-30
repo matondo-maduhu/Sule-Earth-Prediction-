@@ -26,7 +26,11 @@ const EN = {
   "Salio Lako": "Your Balance", "Ongeza Salio": "Top up", "Mauzo yamefungwa": "Sales closed", "Imefungwa": "Locked",
   "Chaguo": "Pick", "Hali": "Status", "Fungua mkeka kamili": "Open full tip", "Mkeka": "Tip", "Bure": "Free",
   "Mechi zimefungwa": "Matches locked", "Zote": "All", "Zinasubiri": "Pending", "Zilizoshinda": "Won", "Zilizopoteza": "Lost",
-  "Hakuna mikeka hapa bado.": "No tips here yet.", "CHAGUO": "PICK", "Simamia": "Manage", "Shiriki": "Share",
+  "Hakuna mikeka hapa bado.": "No tips here yet.",
+  "Historia": "History", "Inasubiri matokeo": "Awaiting result", "Pakia zaidi": "Load more",
+  "Mikeka iliyokwisha kuchezwa na matokeo yake.": "Past tips and their results.",
+  "Hakuna mikeka ya zamani hapa bado.": "No past tips here yet.", "Unataka mikeka ya leo?": "Want today's tips?",
+  "Jisajili bure kuona na kufungua mikeka mipya.": "Sign up free to see and unlock new tips.", "CHAGUO": "PICK", "Simamia": "Manage", "Shiriki": "Share",
   "Timu A vs Timu B": "Team A vs Team B", "Soko · 1.00": "Market · 1.00", "Link imenakiliwa": "Link copied",
   // auth
   "Jisajili": "Sign up", "Jina": "Name", "Fungua akaunti": "Create account", "Nina akaunti": "I have an account",
