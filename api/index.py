@@ -264,8 +264,12 @@ def now_tz():
 LAST_KO = """coalesce((select max(m.kickoff) from tip_matches m where m.tip_id=t.id and m.result<>'cancelled'),
                       (select max(m.kickoff) from tip_matches m where m.tip_id=t.id))"""
 
+# Mkeka umepita ukiwa: kickoff ya mwisho imepita, AU Admin tayari ameweka matokeo ya mwisho
+# (won/lost/cancelled/completed). Mkeka wenye matokeo hauwezi kubaki "wa sasa" hata kama saa haijafika.
+PAST_COND = "(coalesce(last_ko <= %s, false) or result <> 'pending')"
+
 def tip_is_past(tid):
-    r = q("select " + LAST_KO + " <= %s as past from tips t where t.id=%s", (now_tz(), tid), one=True)
+    r = q("select coalesce(" + LAST_KO + " <= %s, false) or t.result <> 'pending' as past from tips t where t.id=%s", (now_tz(), tid), one=True)
     return bool(r and r["past"])
 
 def sales_closed(ms):
@@ -290,7 +294,7 @@ def tips():
     u = current_user(); owned = unlocked_ids(u)
     # mikeka iliyopita haionekani hapa; iko kwenye /api/history
     rows = q("""select * from (select t.*, """ + LAST_KO + """ as last_ko from tips t where t.status='published') x
-                where last_ko is null or last_ko > %s order by tip_date desc, id desc limit 100""", (now_tz(),))
+                where not """ + PAST_COND + """ order by tip_date desc, id desc limit 100""", (now_tz(),))
     return jsonify(tips=[tip_out(t, can_view(u, t, owned)) for t in rows])
 
 HIST_N = 15
@@ -302,12 +306,12 @@ def history():
     if flt not in ("all", "won", "lost", "pending"): flt = "all"
     try: page = max(0, int(request.args.get("page", 0)))
     except ValueError: page = 0
-    base = """from (select t.*, """ + LAST_KO + """ as last_ko from tips t where t.status='published') x where last_ko <= %s"""
+    base = """from (select t.*, """ + LAST_KO + """ as last_ko from tips t where t.status='published') x where """ + PAST_COND
     now = now_tz()
     c = q("select count(*) n, count(*) filter (where result='won') won, count(*) filter (where result='lost') lost, "
           "count(*) filter (where result='pending') pending " + base, (now,), one=True)
     where = "" if flt == "all" else " and result='%s'" % flt  # flt imethibitishwa hapo juu (orodha ya maneno yaliyoruhusiwa)
-    rows = q("select * " + base + where + " order by last_ko desc, id desc limit %s offset %s", (now, HIST_N + 1, page * HIST_N))
+    rows = q("select * " + base + where + " order by last_ko desc nulls last, id desc limit %s offset %s", (now, HIST_N + 1, page * HIST_N))
     more = len(rows) > HIST_N; rows = rows[:HIST_N]
     by = {}
     if rows:
