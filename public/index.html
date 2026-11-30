@@ -384,6 +384,31 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px
 .cpg .panel .muted{font-size:11px;margin:2px 0 6px}
 .cpg .match{padding:7px 12px;border-radius:12px;font-size:12.5px;margin-top:5px}
 .cpg .match .pill{font-size:10px;padding:2px 8px}
+
+/* ukurasa wa Akaunti */
+.acc h1{margin-bottom:12px}
+.ahero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;color:#fff;background:radial-gradient(120% 140% at 100% 0,#3b82f6 0,transparent 55%),linear-gradient(135deg,#0a2490,#1d4ed8);box-shadow:0 18px 32px -20px rgba(37,99,235,.8)}
+.aav{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font:800 22px var(--fd);color:var(--navy);background:linear-gradient(145deg,#ffe27a,#f2a33a);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.ainfo{min-width:0;display:flex;flex-direction:column;gap:2px}.ainfo h2{margin:0;font:800 19px/1.2 var(--fd);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aem{font-size:12.5px;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abadge{align-self:flex-start;margin-top:6px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18);font-size:11.5px;font-weight:700}.abadge.p{background:#ffd23f;color:var(--navy)}
+.astats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.ast{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:18px;background:#fff;color:var(--tx);text-decoration:none;box-shadow:0 10px 22px -18px rgba(15,40,120,.5)}
+.ast small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mu)}
+.ast b{font:800 20px var(--fd);color:var(--navy);display:flex;align-items:center;gap:6px}.ast b .coin{width:20px;height:20px}
+.ast span{font-size:11.5px;color:var(--mu);display:flex;align-items:center;gap:2px}.ast span svg{width:13px;height:13px}
+.ins{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;margin:0 0 10px;background:linear-gradient(135deg,#fff7dc,#ffeaa6);border:1px solid #f4d36a;color:#4a3300}
+.ins.ok{background:#e8f7ee;border-color:#bfe6cc;color:#14532d}
+.ins .ii{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#fff;color:#b45309;box-shadow:0 6px 12px -8px rgba(0,0,0,.4)}.ins.ok .ii{color:#16a34a}.ins .ii svg{width:20px;height:20px}
+.ins b{display:block;font-size:14px}.ins small{display:block;font-size:12px;opacity:.85;line-height:1.3}
+.insb{flex:none;margin-left:auto;height:36px;padding:0 16px;border-radius:99px;background:var(--navy);color:#fff;font-weight:700;font-size:13px;box-shadow:0 8px 14px -8px rgba(11,31,107,.7)}
+.agroup{background:#fff;border-radius:18px;margin:10px 0;overflow:hidden;box-shadow:0 10px 22px -18px rgba(15,40,120,.5)}
+.arow{display:flex;align-items:center;gap:12px;padding:12px 14px;color:var(--tx);text-decoration:none;min-height:52px}.arow+.arow{border-top:1px solid var(--ln)}
+.arow b{flex:1;font-size:14.5px;font-weight:600;min-width:0}.arow>svg{width:18px;height:18px;color:var(--mu);flex:none}
+.arow .ri{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#eef3ff;color:var(--ac)}.arow .ri svg{width:19px;height:19px}.arow .ri .coin{width:20px;height:20px}
+a.arow:active{background:#f4f7ff}
+.seg2{display:inline-flex;padding:3px;border-radius:99px;background:#eef3ff;gap:2px}.seg2 button{height:30px;padding:0 12px;border-radius:99px;background:transparent;color:var(--mu);font-size:12.5px;font-weight:700;box-shadow:none}.seg2 button.on{background:var(--navy);color:#fff}
+.alogout{width:100%;height:48px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;background:#fff;color:#e0443a;font-weight:700;font-size:15px;box-shadow:0 10px 22px -18px rgba(15,40,120,.5)}.alogout svg{width:19px;height:19px}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script src="/i18n.js"></script>
@@ -611,14 +636,30 @@ async function coinsView(){
     const r=await api("/coins/buy",{method:"POST",body:{[sel[0]==="u"?"plan_id":"package_id"]:sel.slice(1),phone:$("#ph").value,provider:$("#pv").value}});
     $("#pst").textContent="Angalia simu yako na uthibitishe malipo kwa PIN...";pollOrder(r.order_id)}catch(e){toast(e.message);b.disabled=false}}}
 
+Object.assign(IC,{chev:ico('<path d="M9 6l6 6-6 6"/>'),globe:ico('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>'),key:ico('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>'),out:ico('<path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H9"/>'),phone:ico('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>')});
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function installInner(){
+  if(isStandalone())return `<div class="ins ok"><span class="ii">${IC.phone}</span><div><b>App imesakinishwa</b><small>Unaitumia kama app kamili.</small></div></div>`;
+  if(deferred)return `<div class="ins"><span class="ii">${IC.dl}</span><div><b>Sakinisha App</b><small>Fungua haraka kutoka Home Screen, bila kivinjari.</small></div><button type="button" id="ia" class="insb">Sakinisha</button></div>`;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="ins"><span class="ii">${IC.dl}</span><div><b>Sakinisha App</b><small>${ios?"Bonyeza Share, kisha Add to Home Screen.":"Bonyeza menyu ya kivinjari (⋮), kisha Install app au Add to Home screen."}</small></div></div>`}
+function refreshInstall(){const b=$("#instbox");if(!b)return;b.innerHTML=installInner();const a=$("#ia");if(a)a.onclick=installApp}
 async function accountView(){
   const w=await api("/wallet");me.coins=w.coins;
-  app.innerHTML=`<h1>Akaunti</h1><div class="match"><b>${esc(me.name)}</b><div class="muted">${esc(me.email)}</div>
-  <div style="margin-top:8px">${me.role==="admin"?"Admin":me.premium?`Premium hadi ${fmtD(me.premium_until)}`:"Akaunti ya kawaida"}</div></div>
-  <a class="balcard" href="#/coins" style="text-decoration:none;color:inherit">${BGART}${COIN}<span class="num">${w.coins}</span><span class="muted">coins · Nunua zaidi</span></a>
-  ${langBox()}
-  <div class="row" style="margin-top:16px"><button class="ghost" onclick="location.hash='#/password'">Badilisha nenosiri</button><button class="ghost" id="out">Toka</button></div>`;
-  bindLang();
+  const adm=me.role==="admin",pr=me.premium;
+  app.innerHTML=`<div class="acc"><h1>Akaunti</h1>
+  <div class="ahero"><span class="aav">${esc(ini(me.name))}</span><div class="ainfo"><h2>${esc(me.name)}</h2><span class="aem">${esc(me.email)}</span>
+    <span class="abadge${pr?" p":""}">${adm?"Admin":pr?"⭐ Premium":"Akaunti ya kawaida"}</span></div></div>
+  <div class="astats"><a class="ast" href="#/coins"><small>Salio</small><b>${COIN} ${w.coins}</b><span>Nunua zaidi ${IC.chev}</span></a>
+    <div class="ast"><small>Mpango</small><b>${pr?"Unlimited":"Kawaida"}</b><span>${pr&&me.premium_until?"Hadi "+fmtD(me.premium_until):"Lipa kwa mkeka"}</span></div></div>
+  <div id="instbox"></div>
+  <div class="agroup"><a class="arow" href="#/coins"><span class="ri">${IC.coin}</span><b>Coins na Unlimited</b>${IC.chev}</a>
+    <a class="arow" href="#/history"><span class="ri">${IC.hist}</span><b>Historia ya mikeka</b>${IC.chev}</a>
+    <a class="arow" href="#/alerts"><span class="ri">${IC.bell}</span><b>Arifa</b>${me.unread?`<span class="pill free">${me.unread}</span>`:""}${IC.chev}</a></div>
+  <div class="agroup"><div class="arow" id="lgb"><span class="ri">${IC.globe}</span><b>${LANG==="sw"?"Lugha":"Language"}</b><span class="seg2"><button type="button" data-l="en" class="${LANG==="en"?"on":""}">English</button><button type="button" data-l="sw" class="${LANG==="sw"?"on":""}">Kiswahili</button></span></div>
+    <a class="arow" href="#/password"><span class="ri">${IC.key}</span><b>Badilisha nenosiri</b>${IC.chev}</a></div>
+  <button type="button" class="alogout" id="out">${IC.out}<span>Toka</span></button></div>`;
+  bindLang();refreshInstall();
   $("#out").onclick=()=>{token=null;me=null;localStorage.removeItem("t");location.hash="#/";route()}}
 
 const b64u=k=>{const r=atob((k+"=".repeat((4-k.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -776,9 +817,9 @@ function tipForm(box,t){
   $("#sd").onclick=()=>save(t?.status==="published"?"published":"draft");$("#sp").onclick=()=>save("published")}
 
 let deferred=null;
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;setNav()});
-addEventListener("appinstalled",()=>{deferred=null;setNav();toast("App imesakinishwa")});
-async function installApp(){if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;setNav()}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;setNav();refreshInstall()});
+addEventListener("appinstalled",()=>{deferred=null;setNav();refreshInstall();toast("App imesakinishwa")});
+async function installApp(){if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;setNav();refreshInstall()}
 addEventListener("offline",()=>toast("Huna mtandao. Unatumia data iliyohifadhiwa."));
 addEventListener("online",()=>{toast("Mtandao umerudi");route()});
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
