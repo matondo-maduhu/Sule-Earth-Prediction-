@@ -409,6 +409,34 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px
 a.arow:active{background:#f4f7ff}
 .seg2{display:inline-flex;padding:3px;border-radius:99px;background:#eef3ff;gap:2px}.seg2 button{height:30px;padding:0 12px;border-radius:99px;background:transparent;color:var(--mu);font-size:12.5px;font-weight:700;box-shadow:none}.seg2 button.on{background:var(--navy);color:#fff}
 .alogout{width:100%;height:48px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;background:#fff;color:#e0443a;font-weight:700;font-size:15px;box-shadow:0 10px 22px -18px rgba(15,40,120,.5)}.alogout svg{width:19px;height:19px}
+
+/* ---- Home: win rate ndogo, chip ya coin yenye + ---- */
+.bal .bplus{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#fff;margin-left:2px}.bal .bplus svg{width:12px;height:12px}
+.hero{padding:12px 14px;border-radius:20px}
+.hero .hr{gap:12px}
+.hero .ring{width:68px;height:68px}.ring circle{stroke-width:11}
+.hero .rv div{font-size:22px}.hero .rv small{font-size:11px}
+.hero .hi .eyebrow{font-size:9.5px;letter-spacing:.12em}
+.hero .kp{margin-top:4px;gap:6px}.hero .kp b{font-size:20px}.hero .kp span{font-size:10px}
+.hero .formrow{flex-direction:row;align-items:center;gap:8px;margin-top:10px;padding-top:10px}
+.hero .formrow .muted{font-size:10.5px;margin-left:auto}
+.hero .dot{width:19px;height:19px;font-size:10px}.hero .formrow .form{gap:4px}
+.hero .rate{font-size:26px!important}
+/* ---- Alerts ---- */
+.pcard{display:flex;align-items:center;gap:12px;background:var(--sf);border-radius:20px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--sh)}
+.pcard .pi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,#1d4ed8,#3b82f6);color:#fff}.pcard .pi svg{width:20px;height:20px}
+.pcard .pt{flex:1;min-width:0}.pcard .pt b{display:block;font-size:14px}.pcard .pt span{display:block;font-size:12px;color:var(--mu);line-height:1.35}
+.pcard .pb{flex:none;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:700}.pcard .pb.off{background:#e6edfb;color:var(--mu);box-shadow:none}
+.nlist{display:flex;flex-direction:column;gap:8px}
+.ni2{position:relative;display:flex;gap:12px;align-items:flex-start;background:var(--sf);border-radius:18px;padding:12px 14px;cursor:pointer;box-shadow:0 6px 16px -12px rgba(15,40,120,.4);transition:transform .15s}.ni2:active{transform:scale(.985)}
+.ni2.un{background:#f3f7ff;box-shadow:inset 3px 0 0 var(--ac),0 6px 16px -12px rgba(15,40,120,.4)}
+.ni2 .nic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:13px}.ni2 .nic svg{width:19px;height:19px;stroke-width:2.4}
+.ni2.won .nic{background:#d6f5e1;color:#15803d}.ni2.lost .nic{background:#fde1de;color:#c0352b}.ni2.tip .nic{background:#dbe8ff;color:#1d4ed8}
+.ni2 .nb{flex:1;min-width:0}.ni2 .nh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ni2 .nh b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ni2 time{flex:none;font-size:11px;color:var(--mu)}
+.ni2 p{margin:2px 0 0;font-size:12.5px;color:var(--mu);line-height:1.35}
+.ni2 .ud{position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+.ni2.un .nh time{margin-right:14px}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script src="/i18n.js"></script>
@@ -467,7 +495,7 @@ const busy=()=>app.innerHTML='<div class="skel"></div><div class="skel"></div><d
 function setNav(){const h=location.hash||"#/";if(me?.role==="admin")return adminNav(h);
   const on=href=>h===href||(href==="#/"&&h.startsWith("#/tip/"));
   const a=(href,ic,t,x="")=>`<a href="${href}" class="${on(href)?"on":""}" ${on(href)?'aria-current="page"':""}>${IC[ic]}<span>${t}${x}</span></a>`;
-  const bal=(me?`<a class="bal" href="#/coins">${COIN} <b>${me.coins}</b></a>`:"");
+  const bal=(me?`<a class="bal" href="#/coins" aria-label="Nunua coins">${COIN} <b>${me.coins}</b><span class="bplus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></a>`:"");
   const cn=`<a href="#/coins" class="cn ${on("#/coins")?"on":""}" aria-label="Coins">${IC.coin}<span>Coins</span></a>`;
   $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">Prediction</div>`+a("#/","home","Mikeka")+a("#/history","hist","Historia")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+cn+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+bal;
   $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">Prediction</div>`+bal}
@@ -526,7 +554,7 @@ function drawFeed(){
   +(shown.length?shown.map(slip).join(""):`<div class="empty">${IC.ball}<div>Hakuna mikeka hapa bado.</div></div>`)+`</div>`;
   app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;drawFeed()})}
 function renderHome(anim){
-  app.innerHTML=`<div class="home"><div class="rail">${hero(home.st,anim)}${wallet()}${feat(home.tips)}</div><div class="feed" id="feed"></div></div>`;
+  app.innerHTML=`<div class="home"><div class="rail">${hero(home.st,anim)}${feat(home.tips)}</div><div class="feed" id="feed"></div></div>`;
   drawFeed();if(anim)countUp()}
 async function listView(){const [{tips},st]=await Promise.all([api("/tips"),api("/stats")]);home={tips,st};renderHome(true)}
 
@@ -677,10 +705,13 @@ async function pushOff(){const reg=await navigator.serviceWorker.ready;const s=a
   if(s){await api("/push/unsubscribe",{method:"POST",body:{endpoint:s.endpoint}});await s.unsubscribe()}}
 async function alertsView(){
   const [{items},st]=await Promise.all([api("/notifications"),pushState()]);
-  const msg={on:"Arifa za simu zimewashwa.",off:"Washa arifa za simu upate taarifa mkeka ukichapishwa.",denied:"Umezuia arifa kwenye kivinjari. Ziruhusu kwenye settings za tovuti.",
+  const msg={on:"Arifa za simu zimewashwa.",off:"Pata taarifa mara mkeka unapochapishwa.",denied:"Umezuia arifa kwenye kivinjari. Ziruhusu kwenye settings za tovuti.",
     ios:"Kwenye iPhone: bonyeza Share, chagua Add to Home Screen, kisha fungua app kutoka Home Screen ili kuwasha arifa.",unsupported:"Kivinjari hiki hakisaidii arifa za simu."}[st];
-  app.innerHTML=`<h1>Arifa</h1><div class="match"><div class="muted">${msg}</div>${st==="off"?'<button id="pt" style="margin-top:8px">Washa arifa za simu</button>':st==="on"?'<button id="pt" class="ghost sm" style="margin-top:8px">Zima</button>':""}</div>`
-  +(items.length?items.map(n=>`<div class="match" style="cursor:pointer;${n.unread?"border-color:var(--ac)":""}" onclick="location.hash='${esc(n.url||"#/")}'"><div class="row sp"><b>${esc(n.title)}</b>${n.unread?'<span class="pill free">Mpya</span>':""}</div><div class="muted">${esc(n.body)} · ${fmt(n.created_at)}</div></div>`).join(""):'<p class="muted">Hakuna arifa bado.</p>');
+  const X={won:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',lost:'<path d="M6 6l12 12M18 6L6 18"/>',tip:'<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>'};
+  const kind=n=>{const b=(n.body||"")+" "+(n.title||"");return /won|umeshinda|✅/i.test(b)?"won":/lost|haukushinda/i.test(b)?"lost":"tip"};
+  app.innerHTML=`<h1>Arifa</h1>
+  <div class="pcard"><span class="pi">${IC.bell}</span><div class="pt"><b>Arifa za simu</b><span>${msg}</span></div>${st==="off"?'<button id="pt" class="pb">Washa</button>':st==="on"?'<button id="pt" class="pb off">Zima</button>':""}</div>`
+  +(items.length?`<div class="nlist">`+items.map(n=>{const k=kind(n);return `<div class="ni2 ${k}${n.unread?" un":""}" onclick="location.hash='${esc(n.url||"#/")}'"><span class="nic">${ico(X[k])}</span><div class="nb"><div class="nh"><b>${esc(n.title)}</b><time>${fmt(n.created_at)}</time></div><p>${esc(n.body)}</p></div>${n.unread?'<i class="ud"></i>':""}</div>`}).join("")+`</div>`:'<p class="muted">Hakuna arifa bado.</p>');
   const pt=$("#pt");if(pt)pt.onclick=async()=>{try{st==="off"?await pushOn():await pushOff();toast(st==="off"?"Arifa zimewashwa":"Arifa zimezimwa");alertsView()}catch(e){toast(e.message)}};
   if(items.some(n=>n.unread)){api("/notifications/seen",{method:"POST"}).then(()=>{me.unread=0;setNav()}).catch(()=>{})}}
 
