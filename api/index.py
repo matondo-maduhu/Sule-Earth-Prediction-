@@ -251,17 +251,32 @@ def unlocked_ids(u):
     if not u: return set()
     return {r["tip_id"] for r in q("select tip_id from user_tips where user_id=%s", (u["id"],))}
 
-def can_view(u, t, owned):
-    return bool(t["is_free"] or is_premium(u) or t["id"] in owned)
+def can_view(u, t, owned, past=False):
+    # mkeka uliopita (mechi zote zimeisha) unaonekana wazi kwa kila mtu, hata asiyeingia: ni uthibitisho wa rekodi
+    return bool(past or t["is_free"] or is_premium(u) or t["id"] in owned)
+
+def now_tz():
+    # kickoff zinahifadhiwa kama saa za Tanzania, kwa hiyo "sasa" lazima iwe saa za Tanzania pia
+    return dt.datetime.utcnow() + dt.timedelta(hours=TZ_H)
+
+# Kickoff ya mechi ya MWISHO (mechi zilizofutwa hazihesabiwi; zikifutwa zote, tunatumia zote).
+# Mkeka bila mechi hata moja una last_ko = NULL, kwa hiyo haihesabiki kama uliopita.
+LAST_KO = """coalesce((select max(m.kickoff) from tip_matches m where m.tip_id=t.id and m.result<>'cancelled'),
+                      (select max(m.kickoff) from tip_matches m where m.tip_id=t.id))"""
+
+def tip_is_past(tid):
+    r = q("select " + LAST_KO + " <= %s as past from tips t where t.id=%s", (now_tz(), tid), one=True)
+    return bool(r and r["past"])
 
 def sales_closed(ms):
     ks = [m["kickoff"] for m in ms if m["result"] != "cancelled"]
     return bool(ks) and min(ks) - dt.timedelta(minutes=CLOSE_MIN) <= dt.datetime.utcnow() + dt.timedelta(hours=TZ_H)
 
-def tip_out(t, full):
+def tip_out(t, full, past=False, ms=None):
     o = {k: t[k] for k in ("id", "title", "status", "result", "total_odds", "is_free", "coin_price")}
     o["tip_date"] = iso(t["tip_date"])
-    ms = q("select * from tip_matches where tip_id=%s order by kickoff,id", (t["id"],))
+    o["past"] = past
+    if ms is None: ms = q("select * from tip_matches where tip_id=%s order by kickoff,id", (t["id"],))
     o["match_count"] = len(ms)
     o["locked"] = not full
     o["closed"] = sales_closed(ms)
@@ -273,18 +288,44 @@ def tip_out(t, full):
 @app.get("/api/tips")
 def tips():
     u = current_user(); owned = unlocked_ids(u)
-    rows = q("select * from tips where status='published' order by tip_date desc, id desc limit 100")
+    # mikeka iliyopita haionekani hapa; iko kwenye /api/history
+    rows = q("""select * from (select t.*, """ + LAST_KO + """ as last_ko from tips t where t.status='published') x
+                where last_ko is null or last_ko > %s order by tip_date desc, id desc limit 100""", (now_tz(),))
     return jsonify(tips=[tip_out(t, can_view(u, t, owned)) for t in rows])
+
+HIST_N = 15
+
+@app.get("/api/history")
+def history():
+    """Mikeka iliyopita (kickoff ya mwisho imepita). Wazi kwa kila mtu, hata bila kuingia."""
+    flt = request.args.get("result", "all")
+    if flt not in ("all", "won", "lost", "pending"): flt = "all"
+    try: page = max(0, int(request.args.get("page", 0)))
+    except ValueError: page = 0
+    base = """from (select t.*, """ + LAST_KO + """ as last_ko from tips t where t.status='published') x where last_ko <= %s"""
+    now = now_tz()
+    c = q("select count(*) n, count(*) filter (where result='won') won, count(*) filter (where result='lost') lost, "
+          "count(*) filter (where result='pending') pending " + base, (now,), one=True)
+    where = "" if flt == "all" else " and result='%s'" % flt  # flt imethibitishwa hapo juu (orodha ya maneno yaliyoruhusiwa)
+    rows = q("select * " + base + where + " order by last_ko desc, id desc limit %s offset %s", (now, HIST_N + 1, page * HIST_N))
+    more = len(rows) > HIST_N; rows = rows[:HIST_N]
+    by = {}
+    if rows:
+        for m in q("select * from tip_matches where tip_id = any(%s) order by kickoff,id", ([t["id"] for t in rows],)):
+            by.setdefault(m["tip_id"], []).append(m)
+    return jsonify(tips=[tip_out(t, True, True, by.get(t["id"], [])) for t in rows], more=more,
+                   counts={"all": c["n"], "won": c["won"], "lost": c["lost"], "pending": c["pending"]})
 
 @app.get("/api/tips/<int:tid>")
 def tip(tid):
     u = current_user(); adm = bool(u and u["role"] == "admin")
     t = q("select * from tips where id=%s" + ("" if adm else " and status='published'"), (tid,), one=True)
     if not t: return err("Mkeka haupatikani", 404)
-    full = can_view(u, t, unlocked_ids(u))
+    past = t["status"] == "published" and tip_is_past(tid)
+    full = can_view(u, t, unlocked_ids(u), past)
     if full and u and not adm:
         q("insert into activity(user_id,action,tip_id) values(%s,'view_tip',%s)", (u["id"], tid), commit=True)
-    return jsonify(tip=tip_out(t, full))
+    return jsonify(tip=tip_out(t, full, past))
 
 # ---------- coins ----------
 @app.post("/api/tips/<int:tid>/unlock")
