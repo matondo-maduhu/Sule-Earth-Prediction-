@@ -13,6 +13,14 @@ const EN = {
   "Ghairi": "Cancel", "Sawa": "OK", "📋 Nakili": "📋 Copy", "✅ Imenakiliwa": "✅ Copied",
   "Bonyeza na ushikilie nenosiri kunakili": "Press and hold the password to copy",
   "Chagua": "Select", "Hitilafu imetokea": "Something went wrong",
+  // akaunti: sheria na kufuta akaunti
+  "Futa akaunti": "Delete account", "Sera ya Faragha": "Privacy Policy", "Masharti na Vigezo": "Terms & Conditions",
+  "Futa akaunti yako": "Delete your account", "Futa akaunti yangu milele": "Permanently delete my account",
+  "Kitendo hiki hakiwezi kurudishwa. Akaunti yako, coins zako zote, mikeka uliyofungua, historia ya malipo na arifa zitafutwa.": "This cannot be undone. Your account, all your coins, unlocked tips, payment history and alerts will be deleted.",
+  "Weka nenosiri lako kuthibitisha": "Enter your password to confirm", "Nenosiri": "Password", "Akaunti imefutwa": "Account deleted",
+  "Nenosiri si sahihi": "Incorrect password", "Akaunti ya Admin haiwezi kufutwa hapa": "An Admin account cannot be deleted here",
+  "Una uhakika?": "Are you sure?", "Ndiyo, futa": "Yes, delete", "Rudi": "Back",
+  "Kwa kujisajili unakubali": "By signing up you agree to our", "na": "and",
   // nav / offline
   "Mikeka": "Tips", "Arifa": "Alerts", "Akaunti": "Account", "Ingia": "Log in", "Toka": "Log out",
   "Huna mtandao": "You're offline", "Washa data au Wi-Fi kisha jaribu tena.": "Turn on data or Wi-Fi and try again.",

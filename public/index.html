@@ -461,6 +461,9 @@ a.arow:active{background:#f4f7ff}
 #hv .chips{margin:0 0 10px}#hv .chip{padding:5px 12px;font-size:13px}
 #hv .chip .n{font-size:11px}
 .hv-note,#app h1+.muted{font-size:13px}
+
+.arow.dng b{color:#e0443a}.arow.dng .ri{background:#fde1de;color:#e0443a}
+button.bad{background:#e0443a;color:#fff}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script src="/i18n.js"></script>
@@ -536,6 +539,7 @@ async function route(){
     if(h==="#/alerts")return me?await alertsView():authView();
     if(h==="#/login")return authView();
     if(h==="#/account")return me?await accountView():authView();
+    if(h==="#/delete")return me&&me.role!=="admin"?deleteView():(location.hash="#/account");
     if(h==="#/coins")return await coinsView();
     if(h.startsWith("#/admin"))return me?.role==="admin"?await adminView():(location.hash="#/");
     return await listView();
@@ -625,7 +629,7 @@ function authView(mode="login"){
   <label>Email</label><input id="e" type="email" autocomplete="email">
   <label>Nenosiri</label><input id="p" type="password" autocomplete="${reg?"new":"current"}-password">
   <div class="row" style="margin-top:8px"><button id="go">${reg?"Fungua akaunti":"Ingia"}</button>
-  <button class="ghost" id="sw">${reg?"Nina akaunti":"Sina akaunti? Jisajili"}</button></div>${langBox()}`;
+  <button class="ghost" id="sw">${reg?"Nina akaunti":"Sina akaunti? Jisajili"}</button></div>${reg?'<p class="muted" style="margin:12px 0 0;font-size:12px">Kwa kujisajili unakubali <a href="/terms.html">Masharti na Vigezo</a> na <a href="/privacy.html">Sera ya Faragha</a>.</p>':'<p class="muted" style="margin:12px 0 0;font-size:12px"><a href="/privacy.html">Sera ya Faragha</a> · <a href="/terms.html">Masharti na Vigezo</a></p>'}${langBox()}`;
   bindLang(()=>authView(mode));
   $("#sw").onclick=()=>authView(reg?"login":"register");
   $("#go").onclick=async()=>{try{
@@ -643,6 +647,15 @@ function lockBox(t){
   return h+'</div>'}
 async function unlock(id){if(!await ask({icon:"🔓",title:"Fungua mkeka huu?",body:"Utakatwa coins kufungua mkeka huu. Utauona mara moja.",ok:"Fungua"}))return;
   try{const r=await api(`/tips/${id}/unlock`,{method:"POST"});me.coins=r.coins;fresh=id;toast("Mkeka umefunguliwa");route()}catch(e){toast(e.message)}}
+function deleteView(){
+  app.innerHTML=`<div class="acc"><h1>Futa akaunti yako</h1>
+  <div class="match" style="border-color:#f5c3bd;background:#fff6f5"><div class="muted" style="color:#c0352b">Kitendo hiki hakiwezi kurudishwa. Akaunti yako, coins zako zote, mikeka uliyofungua, historia ya malipo na arifa zitafutwa.</div></div>
+  <label>Weka nenosiri lako kuthibitisha</label><input id="dp" type="password" autocomplete="current-password" placeholder="Nenosiri">
+  <div class="row" style="margin-top:10px"><button id="dgo" class="bad">Futa akaunti yangu milele</button><button class="ghost" id="dbk">Rudi</button></div></div>`;
+  $("#dbk").onclick=()=>{location.hash="#/account"};
+  $("#dgo").onclick=async()=>{const pw=$("#dp").value;if(!pw)return toast("Nenosiri");
+    if(!await ask({title:"Una uhakika?",body:"Akaunti yako itafutwa milele.",danger:true,ok:"Ndiyo, futa"}))return;
+    try{await api("/me/delete",{method:"POST",body:{password:pw}});token=null;me=null;localStorage.removeItem("t");toast("Akaunti imefutwa");location.hash="#/";route()}catch(e){toast(e.message)}}}
 function pwView(forced){
   app.innerHTML=`<h1>${forced?"Weka nenosiri jipya":"Badilisha nenosiri"}</h1>${forced?'<p class="muted" style="margin-bottom:8px">Admin amekuwekea nenosiri la muda. Weka jipya ili uendelee.</p>':""}
   <label>${forced?"Nenosiri la muda":"Nenosiri la sasa"}</label><input id="cp0" type="password" autocomplete="current-password">
@@ -710,6 +723,9 @@ async function accountView(){
     <a class="arow" href="#/alerts"><span class="ri">${IC.bell}</span><b>Arifa</b>${me.unread?`<span class="pill free">${me.unread}</span>`:""}${IC.chev}</a></div>
   <div class="agroup"><div class="arow" id="lgb"><span class="ri">${IC.globe}</span><b>${LANG==="sw"?"Lugha":"Language"}</b><span class="seg2"><button type="button" data-l="en" class="${LANG==="en"?"on":""}">English</button><button type="button" data-l="sw" class="${LANG==="sw"?"on":""}">Kiswahili</button></span></div>
     <a class="arow" href="#/password"><span class="ri">${IC.key}</span><b>Badilisha nenosiri</b>${IC.chev}</a></div>
+  <div class="agroup"><a class="arow" href="/privacy.html"><span class="ri">${IC.shield}</span><b>Sera ya Faragha</b>${IC.chev}</a>
+    <a class="arow" href="/terms.html"><span class="ri">${IC.doc}</span><b>Masharti na Vigezo</b>${IC.chev}</a>
+    <a class="arow dng" href="#/delete"><span class="ri">${IC.trash}</span><b>Futa akaunti</b>${IC.chev}</a></div>
   <button type="button" class="alogout" id="out">${IC.out}<span>Toka</span></button></div>`;
   bindLang();refreshInstall();
   $("#out").onclick=()=>{token=null;me=null;localStorage.removeItem("t");location.hash="#/";route()}}
@@ -751,6 +767,7 @@ const area=(a,c,id,L)=>{const {W,H,mx,n,x,y}=chartBase(a),pts=a.map((v,i)=>[x(i)
   ${L.map((l,i)=>`<text x="${x(i)}" y="${H-7}" text-anchor="middle" font-size="9.5" fill="#8793b0">${l}</text>`).join("")}</svg>`};
 const bars=(a,c,L,f=v=>v)=>{const {W,H,mx,n,x}=chartBase(a),bw=24;
   return `<svg viewBox="0 0 ${W} ${H}" class="ch" role="img" aria-label="Chati ya siku 7">${a.map((v,i)=>{const h=Math.max(3,v/mx*(H-50)),by=H-24-h;return `<rect x="${(x(i)-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="5" fill="${c}" opacity="${i===n-1?1:.55}"/><text x="${x(i).toFixed(1)}" y="${(by-5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${i===n-1?c:"#8793b0"}">${f(v)}</text><text x="${x(i).toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="9.5" fill="#8793b0">${L[i]}</text>`}).join("")}</svg>`};
+IC.shield=IC.shield||ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>');IC.doc=IC.doc||ico('<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>');IC.trash=IC.trash||ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>');
 IC.plus=ico('<path d="M12 5v14M5 12h14"/>');
 const kfmt=n=>n>=1e6?(n/1e6).toFixed(2).replace(/\.?0+$/,"")+"M":n>=1e4?(n/1e3).toFixed(1).replace(/\.0$/,"")+"K":Number(n).toLocaleString();
 const AT={tips:[],f:"all",q:""},AU={users:[],f:"all",q:""},AO={orders:[],f:"all"};let editing=null;
