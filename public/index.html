@@ -359,6 +359,31 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px
 .opt.on{background:var(--sf2);color:var(--ac)}.opt i{font-style:normal;font-weight:800}
 #toast{background:#0b1f6b;color:#fff;max-width:88vw;text-align:center;font-weight:600}
 .hero .brand{color:#fff}
+
+/* ukurasa wa Coins: compact na wa kitaalamu */
+.cpg{font-size:13px;line-height:1.3}
+.cpg h1{font-size:22px;margin:0 0 8px}
+.cpg .balcard{font-size:13px;line-height:1.2;padding:9px 14px;border-radius:16px;gap:10px;margin:4px 0 2px;box-shadow:0 8px 18px -14px rgba(37,99,235,.7)}
+.cpg .balcard .bgart{display:none}
+.cpg .balcard .coin{width:28px;height:28px}
+.cpg .balcard small{line-height:1.1;margin:0 0 1px;font-size:11px;font-weight:600;opacity:.8}
+.cpg .balcard .num{font-size:24px;line-height:1.1;font-weight:800}
+.cpg .sec{margin:14px 0 6px}.cpg .sec h2{font-size:14px;font-weight:800}.cpg .sec span{font-size:11px}
+.cpg .pk{gap:6px;margin:0}
+.cpg .tile{padding:7px 3px;gap:0;border-radius:12px;border:1px solid var(--ln);box-shadow:none;background:#fff;line-height:1.2}
+.cpg .tile b{font-size:14px;font-weight:800;gap:3px}.cpg .tile b .coin{width:14px;height:14px}
+.cpg .tile small{font-size:10px;line-height:1.15}
+.cpg .tile .tp{font-size:11px;margin-top:2px}
+.cpg .tile.on{border-color:var(--ac);background:#eef3ff;box-shadow:0 0 0 1px var(--ac)}
+.cpg .panel{padding:11px 12px;border-radius:14px;margin-top:12px;box-shadow:0 8px 18px -16px rgba(15,40,120,.5)}
+.cpg .panel h3{font-size:10.5px;margin-bottom:6px}
+.cpg .paysum{padding:6px 10px;border-radius:10px;margin-bottom:8px;font-size:12.5px}
+.cpg label{font-size:11.5px;margin:6px 0 3px}
+.cpg input,.cpg select{padding:8px 10px;font-size:14px;border-radius:10px;min-height:0;height:38px}
+.cpg .panel button{width:100%;padding:0;height:40px;font-size:14px;border-radius:10px;box-shadow:none}
+.cpg .panel .muted{font-size:11px;margin:2px 0 6px}
+.cpg .match{padding:7px 12px;border-radius:12px;font-size:12.5px;margin-top:5px}
+.cpg .match .pill{font-size:10px;padding:2px 8px}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script src="/i18n.js"></script>
@@ -565,8 +590,8 @@ async function coinsView(){
            ...w.plans.map(p=>({k:"u"+p.id,price:p.price_tzs,what:`Unlimited · ${p.name}`,tile:`<b class="num">${esc(p.name)}</b><small>Siku ${p.days}</small>`}))];
   const tiles=a=>`<div class="pk">${a.map(o=>`<button type="button" class="tile" data-k="${o.k}">${o.tile}<span class="tp">TSh ${o.price.toLocaleString()}</span></button>`).join("")}</div>`;
   const P=O.filter(o=>o.k[0]==="p"),U=O.filter(o=>o.k[0]==="u");
-  app.innerHTML=`<h1>Coins</h1>
-  ${guest?`<p class="muted" style="margin:-2px 0 14px">Angalia vifurushi na bei. Ingia au jisajili ili ununue.</p>`:`<div class="balcard">${BGART}${COIN}<div><small>Salio lako</small><span class="num">${w.coins}</span></div></div>`}
+  app.innerHTML=`<div class="cpg"><h1>Coins</h1>
+  ${guest?`<p class="muted" style="margin:-2px 0 14px">Angalia vifurushi na bei. Ingia au jisajili ili ununue.</p>`:`<div class="wallet" style="margin:6px 0 4px">${COIN}<div><small>Salio Lako</small><b class="num">${w.coins}</b></div><span class="wbtn" role="button" tabindex="0" onclick="document.querySelector('.cpg .panel')?.scrollIntoView({behavior:'smooth',block:'center'})">Ongeza Salio ${IC.arrow}</span></div>`}
   ${me?.premium?`<div class="match">⭐ Unlimited hadi <b>${fmtD(me.premium_until)}</b></div>`:""}
   ${U.length?`<div class="sec"><h2>⭐ Unlimited</h2><span>Mikeka yote bila kikomo</span></div>${tiles(U)}`:""}
   ${P.length?`<div class="sec"><h2>Nunua coins</h2><span>Fungua mkeka mmoja mmoja</span></div>${tiles(P)}`:""}
@@ -576,7 +601,7 @@ async function coinsView(){
   <label>Mtandao</label><select id="pv"><option value="">Tambua automatically</option><option>Mpesa</option><option>Tigo</option><option>Airtel</option><option>Halopesa</option><option>Azampesa</option></select>
   <button id="buy">Lipa sasa</button><div id="pst" class="muted" style="margin-top:8px"></div></div>`:'<p class="muted">Vifurushi havijawekwa bado.</p>'}
   ${w.orders.length?`<div class="sec"><h2>Maombi yako</h2></div>`+w.orders.map(o=>`<div class="match row sp"><span>${o.plan_days?`⭐ Unlimited siku ${o.plan_days}`:`${o.coins} coins`} · TSh ${o.price_tzs.toLocaleString()}</span><span class="pill ${o.status==="approved"?"won":o.status==="rejected"?"lost":""}">${ORD[o.status]}</span></div>`).join(""):""}
-  ${w.history.length?`<div class="sec"><h2>Historia ya coins</h2></div>`+w.history.map(h=>`<div class="match row sp"><span>${esc(h.note||h.kind)}</span><b style="color:${h.amount>0?"var(--won)":"var(--lost)"}">${h.amount>0?"+":""}${h.amount}</b></div>`).join(""):""}`;
+  ${w.history.length?`<div class="sec"><h2>Historia ya coins</h2></div>`+w.history.map(h=>`<div class="match row sp"><span>${esc(h.note||h.kind)}</span><b style="color:${h.amount>0?"var(--won)":"var(--lost)"}">${h.amount>0?"+":""}${h.amount}</b></div>`).join(""):""}</div>`;
   if(guest){app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{location.hash="#/login"});return}
   if(!O.length)return;
   let sel=(P[0]||U[0]).k;
