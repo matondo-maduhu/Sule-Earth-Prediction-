@@ -306,6 +306,15 @@ table.gh tbody tr:nth-child(even) td{background:rgba(37,99,235,.04)}.dt{border-r
 @media(min-width:900px){.mob{display:none}}
 details.mg{margin-top:8px}details.mg summary{cursor:pointer;font-weight:700;color:var(--ac);font-size:13px;padding:4px 0}details.mg[open] summary{margin-bottom:6px}
 #tq,#uq{margin:0 0 12px}.ah .abar{margin:0}.kpi .v{font-size:32px}
+
+.ah{position:relative;z-index:22;align-items:center}.ah h1{font-size:26px;line-height:1.1}
+.fm{background:var(--sf2);border-radius:18px;padding:12px;margin-bottom:10px}
+.fmh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}.fmh b{font-weight:800;color:var(--navy)}
+.fm input,.fm select{margin-bottom:6px}
+label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px;margin:8px 0 4px}
+.fbar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:20px;background:#fff;box-shadow:0 14px 30px -12px rgba(15,40,120,.5)}
+.fbar>div{flex:1}.fbar small{display:block;font:700 10px var(--fd);letter-spacing:.14em;color:var(--mu)}.fbar b{font:800 26px/1 var(--fd);color:var(--ac)}
+@media(min-width:900px){.fbar{bottom:12px}}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script>
@@ -524,7 +533,7 @@ function adminNav(h){const t=h.startsWith("#/admin")?(h.split("/")[2]||"stats"):
   $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">Earth Prediction</div><span class="pill free">Admin</span>`}
 async function adminView(){
   const tab=location.hash.split("/")[2]||"stats";if(!TT[tab])return go("stats");
-  app.innerHTML=`<div class="ah in"><div><div class="eyebrow" style="text-transform:none;letter-spacing:.06em">Earth Prediction · Admin</div><h1>${TT[tab].slice(3)}</h1></div><div class="abar"><button class="ib" id="rf" aria-label="Onyesha upya">⟳</button><button class="ib mob" id="dm" aria-label="Zaidi">⋮</button><div class="dots" id="dd" hidden><button data-g="prices">🏷 Bei na vifurushi</button><button data-g="notify">📣 Tangazo kwa wote</button><button data-g="pw">🔑 Badilisha nenosiri</button><button data-g="out">🚪 Toka</button></div></div></div><div class="scrim" id="sc" hidden></div><div id="ab"></div>`;
+  app.innerHTML=`<div class="ah"><div><div class="eyebrow" style="text-transform:none;letter-spacing:.06em">Earth Prediction · Admin</div><h1>${TT[tab].replace(/^\S+\s/,"")}</h1></div><div class="abar"><button class="ib" id="rf" aria-label="Onyesha upya">⟳</button><button class="ib mob" id="dm" aria-label="Zaidi">⋮</button><div class="dots" id="dd" hidden><button data-g="prices">🏷 Bei na vifurushi</button><button data-g="notify">📣 Tangazo kwa wote</button><button data-g="pw">🔑 Badilisha nenosiri</button><button data-g="out">🚪 Toka</button></div></div></div><div class="scrim" id="sc" hidden></div><div id="ab"></div>`;
   const dd=$("#dd"),sc=$("#sc"),shut=()=>dd.hidden=sc.hidden=true;
   $("#dm").onclick=()=>{const o=dd.hidden;shut();if(o)dd.hidden=sc.hidden=false};sc.onclick=shut;$("#rf").onclick=adminView;
   dd.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;shut();k==="pw"?location.hash="#/password":k==="out"?logout():go(k)});
@@ -599,32 +608,31 @@ async function delPrice(b){const r=b.closest(".pr");if(!confirm("Futa kifurushi 
   try{await api(`/admin/${r.dataset.k}/${r.dataset.id}/delete`,{method:"POST"});toast("Kimefutwa");adminView()}catch(e){toast(e.message)}}
 
 
-function matchRow(m={}){
-  const d=document.createElement("div");d.className="mrow";
-  d.innerHTML=`<div class="grid2"><input placeholder="Timu A" class="ta" value="${esc(m.team_a)}"><input placeholder="Timu B" class="tb" value="${esc(m.team_b)}"></div>
-  <input placeholder="Ligi" class="lg" value="${esc(m.league)}"><input type="datetime-local" class="ko" value="${esc((m.kickoff||"").slice(0,16))}">
-  <div class="grid2"><select class="mk">${MARKETS.map(x=>`<option ${x===m.market?"selected":""}>${x}</option>`).join("")}</select>
-  <input placeholder="Odds" class="od" type="number" step="0.01" min="1.01" value="${m.odds??""}"></div>
-  <input placeholder="Chaguo (mf. 2-1, kwa Correct Score / HT-FT)" class="pk" value="${esc(m.pick)}">
-  <button type="button" class="bad sm rm">Ondoa mechi</button>`;
+function matchRow(m={},n=1){
+  const d=document.createElement("div");d.className="fm";
+  d.innerHTML=`<div class="fmh"><b class="mn">Mechi ${n}</b><button type="button" class="bad sm rm">Ondoa</button></div>
+  <div class="grid2"><div><label>Timu A</label><input class="ta" value="${esc(m.team_a)}"></div><div><label>Timu B</label><input class="tbm" value="${esc(m.team_b)}"></div></div>
+  <div class="grid2"><div><label>Ligi</label><input class="lg" value="${esc(m.league)}"></div><div><label>Muda wa kuanza</label><input type="datetime-local" class="ko" value="${esc((m.kickoff||"").slice(0,16))}"></div></div>
+  <div class="grid2"><div><label>Soko</label><select class="mkt">${MARKETS.map(x=>`<option ${x===m.market?"selected":""}>${x}</option>`).join("")}</select></div><div><label>Odds</label><input class="od" type="number" step="0.01" min="1.01" inputmode="decimal" value="${m.odds??""}"></div></div>
+  <label>Chaguo (hiari, mf. 2-1 kwa Correct Score / HT-FT)</label><input class="pik" value="${esc(m.pick)}">`;
   d.dataset.id=m.id||"";d.dataset.res=m.result||"pending";return d}
 function tipForm(box,t){
-  box.innerHTML=`<label>Jina la mkeka</label><input id="ti" value="${esc(t?.title)}">
-  <label>Maelezo</label><textarea id="de" rows="3">${esc(t?.description)}</textarea>
-  <div class="grid2"><div><label>Tarehe</label><input id="da" type="date" value="${(t?.tip_date||new Date().toISOString()).slice(0,10)}"></div>
-  <div><label>Mkeka bure?</label><label class="row" style="color:var(--tx)"><input type="checkbox" id="fr" ${t?.is_free?"checked":""}> Ndiyo</label></div></div>
-  ${t?.status==="published"?'<label class="row" style="color:var(--tx)"><input type="checkbox" id="nc"> Tuma arifa ya mabadiliko kwa watumiaji</label>':""}
-  <label>Bei ya coins (0 = Premium pekee)</label><input id="cp" type="number" min="0" value="${t?.coin_price??0}">
-  <h2>Mechi</h2><div id="ms"></div><button class="ghost sm" id="add">+ Ongeza mechi</button>
-  <h2>Total Odds: <span id="tot" style="color:var(--ac)">1.00</span></h2>
-  <div class="row"><button id="sd" class="ghost">Hifadhi Draft</button><button id="sp">Chapisha</button></div>`;
-  const ms=$("#ms"),calc=()=>{let p=1,any=0;ms.querySelectorAll(".mrow").forEach(r=>{const o=parseFloat(r.querySelector(".od").value);if(o>1){p*=o;any=1}});$("#tot").textContent=(any?p:1).toFixed(2)};
-  const add=m=>{const r=matchRow(m);r.querySelector(".od").oninput=calc;r.querySelector(".rm").onclick=()=>{r.remove();calc()};ms.append(r);calc()};
+  box.innerHTML=`<div class="panel"><h3>Taarifa za mkeka</h3><label>Jina la mkeka</label><input id="ti" value="${esc(t?.title)}" placeholder="mf. Mkeka wa leo">
+  <label>Maelezo (hiari)</label><textarea id="de" rows="2">${esc(t?.description)}</textarea>
+  <div class="grid2"><div><label>Tarehe</label><input id="da" type="date" value="${(t?.tip_date||new Date().toISOString()).slice(0,10)}"></div><div><label>Bei ya coins</label><input id="cp" type="number" min="0" inputmode="numeric" value="${t?.coin_price??0}"></div></div>
+  <div class="muted">Bei 0 = Premium pekee</div>
+  <label class="chk"><input type="checkbox" id="fr" ${t?.is_free?"checked":""}> Mkeka bure (kila mtu anaona)</label>
+  ${t?.status==="published"?'<label class="chk"><input type="checkbox" id="nc"> Tuma arifa ya mabadiliko kwa watumiaji</label>':""}</div>
+  <div class="panel"><h3>Mechi</h3><div id="ms"></div><button type="button" class="ghost" id="add" style="width:100%">+ Ongeza mechi</button></div>
+  <div class="fbar"><div><small>TOTAL ODDS</small><b id="tot">1.00</b></div><button id="sd" class="ghost">Hifadhi Draft</button><button id="sp">Chapisha</button></div>`;
+  const ms=$("#ms"),calc=()=>{let p=1,any=0;ms.querySelectorAll(".fm").forEach(r=>{const o=parseFloat(r.querySelector(".od").value);if(o>1){p*=o;any=1}});$("#tot").textContent=(any?p:1).toFixed(2)};
+  const ren=()=>ms.querySelectorAll(".fm").forEach((r,i)=>r.querySelector(".mn").textContent="Mechi "+(i+1));
+  const add=m=>{const r=matchRow(m,ms.children.length+1);r.querySelector(".od").oninput=calc;r.querySelector(".rm").onclick=()=>{if(ms.children.length>1){r.remove();ren();calc()}else toast("Mkeka lazima uwe na mechi angalau moja")};ms.append(r);calc()};
   (t?.matches?.length?t.matches:[{}]).forEach(add);$("#add").onclick=()=>add({});
   const save=async status=>{try{
     const body={title:$("#ti").value,description:$("#de").value,tip_date:$("#da").value,is_free:$("#fr").checked,coin_price:$("#cp").value,notify_change:!!$("#nc")?.checked,status,
-      matches:[...ms.querySelectorAll(".mrow")].map(r=>({team_a:r.querySelector(".ta").value,team_b:r.querySelector(".tb").value,league:r.querySelector(".lg").value,kickoff:r.querySelector(".ko").value,market:r.querySelector(".mk").value,odds:r.querySelector(".od").value,pick:r.querySelector(".pk").value,result:r.dataset.res}))};
-    await api(t?.id?"/admin/tips/"+t.id:"/admin/tips",{method:t?.id?"PUT":"POST",body});toast(status==="published"?"Imechapishwa":"Imehifadhiwa");tab="tips";adminView()}catch(e){toast(e.message)}};
+      matches:[...ms.querySelectorAll(".fm")].map(r=>({team_a:r.querySelector(".ta").value,team_b:r.querySelector(".tbm").value,league:r.querySelector(".lg").value,kickoff:r.querySelector(".ko").value,market:r.querySelector(".mkt").value,odds:r.querySelector(".od").value,pick:r.querySelector(".pik").value,result:r.dataset.res}))};
+    await api(t?.id?"/admin/tips/"+t.id:"/admin/tips",{method:t?.id?"PUT":"POST",body});toast(status==="published"?"Imechapishwa":"Imehifadhiwa");go("tips")}catch(e){toast(e.message)}};
   $("#sd").onclick=()=>save(t?.status==="published"?"published":"draft");$("#sp").onclick=()=>save("published")}
 
 let deferred=null;
