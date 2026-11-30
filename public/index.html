@@ -315,6 +315,20 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px
 .fbar{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:20px;background:#fff;box-shadow:0 14px 30px -12px rgba(15,40,120,.5)}
 .fbar>div{flex:1}.fbar small{display:block;font:700 10px var(--fd);letter-spacing:.14em;color:var(--mu)}.fbar b{font:800 26px/1 var(--fd);color:var(--ac)}
 @media(min-width:900px){.fbar{bottom:12px}}
+
+/* dialogi maalum */
+.dlg{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(10,25,70,.5);backdrop-filter:blur(3px);animation:dfade .18s ease-out}
+.dlg.out{opacity:0;transition:opacity .15s}
+.dbox{width:100%;max-width:400px;background:#fff;border-radius:28px;padding:22px 20px 18px;box-shadow:0 30px 70px -20px rgba(10,30,100,.6);text-align:center;animation:dup .25s cubic-bezier(.2,1.1,.3,1)}
+.dic{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;margin:-52px auto 12px;font-size:28px;background:linear-gradient(145deg,#1d4ed8,#3b82f6);box-shadow:0 0 0 6px #fff,0 12px 24px -8px rgba(37,99,235,.7)}
+.dbox.bad .dic{background:linear-gradient(145deg,#dc2626,#f87171);box-shadow:0 0 0 6px #fff,0 12px 24px -8px rgba(224,68,58,.7)}
+.dbox h3{font:800 20px/1.2 var(--fd);color:var(--navy);margin-bottom:6px}
+.dbox p{color:var(--mu);font-size:14px;line-height:1.5;margin-bottom:16px}
+.dbox .pw{font:800 26px/1 var(--fd);letter-spacing:.06em;color:var(--navy);background:var(--sf2);border-radius:16px;padding:16px 10px;margin:0 0 14px;user-select:all;word-break:break-all}
+.dbtn{display:flex;gap:10px}.dbtn button{flex:1}
+.dbox.bad .dbtn .ok{background:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 10px 20px -12px rgba(224,68,58,.9)}
+@keyframes dfade{from{opacity:0}}@keyframes dup{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@media(min-width:600px){.dlg{align-items:center}}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script>
@@ -336,6 +350,17 @@ const ini=n=>{const w=String(n).trim().split(/\s+/).filter(Boolean);return(w.len
 const av=(n,c="")=>`<span class="tb ${c}" style="--h:${(hsh(n)*47)%360}">${esc(ini(n))}</span>`;
 Object.assign(IC,{dl:ico('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),flame:ico('<path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>'),clock:ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),arrow:ico('<path d="M5 12h14M13 6l6 6-6 6"/>'),share:ico('<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 002 2h10a2 2 0 002-2v-5"/>'),back:ico('<path d="M15 5l-7 7 7 7"/>'),
  eye:ico('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),doc:ico('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/>'),hour:ico('<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9"/>'),card:ico('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'),star:ico('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),ball:ico('<circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4.2H9.8L8.5 10.5zM12 3v5M3.5 10l5 .5M20.5 10l-5 .5M7 19l2.8-4.3M17 19l-2.8-4.3"/>')});
+/* ---------- dialogi maalum (badala ya alert/confirm/prompt za browser) ---------- */
+function dlg(o){return new Promise(res=>{
+  const w=document.createElement("div");w.className="dlg";const prev=document.activeElement;
+  w.innerHTML=`<div class="dbox${o.danger?" bad":""}" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="dic">${o.icon||(o.danger?"🗑️":"💬")}</div><h3 id="dt">${esc(o.title)}</h3><p>${esc(o.body||"")}</p>${o.secret?`<div class="pw">${esc(o.secret)}</div>`:""}<div class="dbtn">${o.cancel===false?"":`<button type="button" class="ghost" data-r="0">${esc(o.cancel||"Ghairi")}</button>`}<button type="button" class="ok" data-r="1">${esc(o.ok||"Sawa")}</button></div>${o.secret?'<button type="button" class="ghost sm" id="cpy" style="margin-top:10px;width:100%">📋 Nakili</button>':""}</div>`;
+  const done=v=>{document.removeEventListener("keydown",key);w.classList.add("out");setTimeout(()=>{w.remove();prev?.focus?.()},150);res(v)};
+  const key=e=>{if(e.key==="Escape")done(false);if(e.key==="Enter")done(true)};
+  w.onclick=e=>{if(e.target===w&&o.cancel!==false)done(false)};
+  w.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>done(b.dataset.r==="1"));
+  const c=w.querySelector("#cpy");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(o.secret);c.textContent="✅ Imenakiliwa"}catch{c.textContent="Bonyeza na ushikilie nenosiri kunakili"}};
+  document.addEventListener("keydown",key);document.body.append(w);w.querySelector(".ok").focus()})}
+const ask=o=>dlg(o);
 function toast(m){const t=$("#toast");t.textContent=m;t.className="show";setTimeout(()=>t.className="",2400)}
 async function api(p,o={}){
   const r=await fetch("/api"+p,{method:o.method||"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:o.body?JSON.stringify(o.body):undefined});
@@ -438,7 +463,7 @@ function lockBox(t){
     h+=`<p class="muted" style="margin:6px 0 12px">Bei: ${COIN} ${t.coin_price} · Una ${COIN} ${me.coins}</p>`+(ok?`<button onclick="unlock(${t.id})">Fungua kwa coins ${t.coin_price}</button>`:`<button onclick="location.hash='#/coins'">Nunua coins</button>`)+`<button class="ghost" style="margin-top:8px" onclick="location.hash='#/coins'">⭐ Au nunua Unlimited</button>`}
   else h+='<p class="muted" style="margin:6px 0 12px">Mkeka huu ni wa Unlimited.</p><button onclick="location.hash=\'#/coins\'">⭐ Nunua Unlimited</button>';
   return h+'</div>'}
-async function unlock(id){if(!confirm("Utakatwa coins kufungua mkeka huu. Endelea?"))return;
+async function unlock(id){if(!await ask({icon:"🔓",title:"Fungua mkeka huu?",body:"Utakatwa coins kufungua mkeka huu. Utauona mara moja.",ok:"Fungua"}))return;
   try{const r=await api(`/tips/${id}/unlock`,{method:"POST"});me.coins=r.coins;fresh=id;toast("Mkeka umefunguliwa");route()}catch(e){toast(e.message)}}
 function pwView(forced){
   app.innerHTML=`<h1>${forced?"Weka nenosiri jipya":"Badilisha nenosiri"}</h1>${forced?'<p class="muted" style="margin-bottom:8px">Admin amekuwekea nenosiri la muda. Weka jipya ili uendelee.</p>':""}
@@ -592,19 +617,19 @@ async function vPrices(box){const {packages:pk,plans:pl}=await api("/admin/price
 async function run(fn){try{await fn();api("/me").then(r=>{me=r.user;setNav()}).catch(()=>{});adminView()}catch(e){toast(e.message)}}
 const mres=(id,r)=>run(()=>api(`/admin/matches/${id}/result`,{method:"POST",body:{result:r}}));
 const tst=(id,s)=>run(()=>api(`/admin/tips/${id}/status`,{method:"POST",body:{status:s}}));
-const del=id=>confirm("Futa mkeka huu?")&&run(()=>api("/admin/tips/"+id,{method:"DELETE"}));
+const del=async id=>{if(await ask({danger:1,title:"Futa mkeka huu?",body:"Mkeka na mechi zake zote vitafutwa. Huwezi kurudisha.",ok:"Futa"}))run(()=>api("/admin/tips/"+id,{method:"DELETE"}))};
 const prem=(id,d)=>run(()=>api(`/admin/users/${id}/premium`,{method:"POST",body:{days:d}}));
 const act=(id,a)=>run(()=>api(`/admin/users/${id}/active`,{method:"POST",body:{active:a}}));
 const ord=(id,a)=>run(()=>api(`/admin/orders/${id}/${a}`,{method:"POST"}));
 const coin=(id,n)=>run(()=>api(`/admin/users/${id}/coins`,{method:"POST",body:{amount:n}}));
 const coinAmt=(id,sign)=>{const v=parseInt($("#ca"+id).value);if(!v||v<=0)return toast("Weka kiasi cha coins");run(()=>api(`/admin/users/${id}/coins`,{method:"POST",body:{amount:sign*v}}))};
-async function resetPw(id){if(!confirm("Weka nenosiri jipya la muda kwa mtumiaji huyu? Atatolewa kwenye vifaa vyote."))return;
-  try{const r=await api(`/admin/users/${id}/reset-password`,{method:"POST"});prompt("Nenosiri la muda (mpe mtumiaji; atalibadilisha akiingia):",r.temp_password)}catch(e){toast(e.message)}}
-const delUser=id=>confirm("Futa akaunti hii kabisa? Historia yake ya coins na malipo pia itafutwa. Huwezi kurudisha.")&&run(()=>api("/admin/users/"+id,{method:"DELETE"}));
+async function resetPw(id){if(!await ask({icon:"🔑",title:"Reset nenosiri?",body:"Atapewa nenosiri jipya la muda na kutolewa kwenye vifaa vyote.",ok:"Reset"}))return;
+  try{const r=await api(`/admin/users/${id}/reset-password`,{method:"POST"});await ask({icon:"✅",title:"Nenosiri la muda",body:"Mpe mtumiaji. Atalibadilisha akiingia.",secret:r.temp_password,cancel:false,ok:"Nimemaliza"})}catch(e){toast(e.message)}}
+const delUser=async id=>{if(await ask({danger:1,title:"Futa akaunti kabisa?",body:"Historia yake ya coins na malipo pia itafutwa. Huwezi kurudisha.",ok:"Futa akaunti"}))run(()=>api("/admin/users/"+id,{method:"DELETE"}))};
 async function savePrice(b){const r=b.closest(".pr"),body={id:r.dataset.id||undefined};
   r.querySelectorAll("[data-f]").forEach(i=>body[i.dataset.f]=i.type==="checkbox"?i.checked:i.value);
   try{await api("/admin/"+r.dataset.k,{method:"POST",body});toast("Imehifadhiwa");adminView()}catch(e){toast(e.message)}}
-async function delPrice(b){const r=b.closest(".pr");if(!confirm("Futa kifurushi hiki?"))return;
+async function delPrice(b){const r=b.closest(".pr");if(!await ask({danger:1,title:"Futa kifurushi hiki?",body:"Hakitaonekana tena kwa watumiaji.",ok:"Futa"}))return;
   try{await api(`/admin/${r.dataset.k}/${r.dataset.id}/delete`,{method:"POST"});toast("Kimefutwa");adminView()}catch(e){toast(e.message)}}
 
 
