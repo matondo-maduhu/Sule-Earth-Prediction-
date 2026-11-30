@@ -576,11 +576,9 @@ const slip=(t,i=0)=>{const ms=t.matches||[],m=ms[0],rs=t.result==="won"||t.resul
   <div class="stub"><small class="k">ODDS</small><span class="o">${t.total_odds.toFixed(2)}</span><small class="s">${sub}</small></div></article>${tb}</div>`};
 function slipTap(el,id,locked){if(locked){location.hash="#/tip/"+id;return}const d=el.parentNode.querySelector(".dt");if(!d)return;const o=d.hidden;d.hidden=!o;el.classList.toggle("open",o);el.setAttribute("aria-expanded",o)}
 function drawFeed(){
-  const F={all:"Zote",pending:"Zinasubiri",won:"Zilizoshinda",lost:"Zilizopoteza"},T=home.tips;
-  const shown=T.filter(t=>flt==="all"||t.result===flt);
-  $("#feed").innerHTML=`<div class="chips">${Object.entries(F).map(([k,v])=>`<button class="chip ${flt===k?"on":""}" data-f="${k}">${v}<span class="n">${k==="all"?T.length:T.filter(t=>t.result===k).length}</span></button>`).join("")}</div><div id="list">`
-  +(shown.length?shown.map(slip).join(""):`<div class="empty">${IC.ball}<div>Hakuna mikeka hapa bado.</div></div>`)+`</div>`;
-  app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{flt=b.dataset.f;drawFeed()})}
+  const T=home.tips;
+  $("#feed").innerHTML=`<div id="list">`
+  +(T.length?T.map(slip).join(""):`<div class="empty">${IC.ball}<div>Hakuna mikeka hapa bado.</div></div>`)+`</div>`}
 function renderHome(anim){
   app.innerHTML=`<div class="home"><div class="rail">${hero(home.st,anim)}${feat(home.tips)}</div><div class="feed" id="feed"></div></div>`;
   drawFeed();if(anim)countUp()}
