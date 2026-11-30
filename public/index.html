@@ -332,7 +332,7 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px
 
 /* coins */
 .balcard{position:relative;overflow:hidden}.balcard>*:not(.bgart){position:relative}
-.bgart{position:absolute;right:-24px;top:-18px;width:240px;opacity:.17;pointer-events:none}
+.bgart{position:absolute;right:0;top:0;height:100%;width:80%;pointer-events:none}
 .balcard small{display:block;font-size:13px;opacity:.85;font-weight:600}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:20px 0 10px}.sec h2{margin:0;font-size:18px}.sec span{font-size:12px;color:var(--mu)}
 .tile{align-items:center;text-align:center;gap:3px;padding:14px 6px;border-radius:20px;transition:box-shadow .15s,background .15s}
@@ -494,7 +494,7 @@ async function pollOrder(id,n=0){
   }catch(e){}
   if(n<45)setTimeout(()=>pollOrder(id,n+1),4000);
   else{const s=$("#pst");if(s)s.textContent="Bado tunasubiri. Ukilipa, coins zitaongezwa zenyewe; fungua Coins tena baadaye."}}
-const BGART=`<svg class="bgart" viewBox="0 0 240 170" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="150" cy="85" r="70"/><circle cx="150" cy="85" r="52"/><path d="M80 85h140M150 15v140"/><circle cx="150" cy="85" r="18"/><circle cx="48" cy="40" r="24"/><circle cx="48" cy="40" r="17"/><text x="48" y="48" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" stroke="none">$</text><circle cx="40" cy="135" r="14"/><path d="M205 20l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path d="M100 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>`;
+const BGART=`<svg class="bgart" viewBox="0 0 260 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2a33a"/></linearGradient><linearGradient id="bgf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".85" stop-color="#fff"/></linearGradient><mask id="bgm"><rect width="260" height="170" fill="url(#bgf)"/></mask><g id="bgc"><circle r="20" fill="url(#bgg)" stroke="#b8730f" stroke-width="2"/><circle r="14" fill="none" stroke="#b8730f" stroke-width="1.5" opacity=".55"/><text y="6.5" text-anchor="middle" font-size="19" font-weight="800" font-family="Arial,sans-serif" fill="#7a4a06">$</text></g></defs><g mask="url(#bgm)"><circle cx="205" cy="85" r="78" fill="#8bb8ff" opacity=".22"/><use href="#bgc" transform="translate(215 48) scale(1.7)"/><use href="#bgc" transform="translate(160 125) scale(1.2)"/><use href="#bgc" transform="translate(240 140) scale(.8)"/><use href="#bgc" transform="translate(108 52) scale(.75)"/><use href="#bgc" transform="translate(66 118) scale(.55)"/><path fill="#ffd23f" d="M175 20l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path fill="#ffd23f" opacity=".8" d="M120 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g></svg>`;
 async function coinsView(){
   const w=await api("/wallet");me.coins=w.coins;
   const O=[...w.packages.map(p=>({k:"p"+p.id,price:p.price_tzs,what:`${p.coins} coins`,tile:`<b class="num">${COIN} ${p.coins}</b><small>coins</small>`})),
@@ -507,7 +507,7 @@ async function coinsView(){
   ${U.length?`<div class="sec"><h2>⭐ Unlimited</h2><span>Mikeka yote bila kikomo</span></div>${tiles(U)}`:""}
   ${P.length?`<div class="sec"><h2>Nunua coins</h2><span>Fungua mkeka mmoja mmoja</span></div>${tiles(P)}`:""}
   ${O.length?`<div class="panel"><h3>Malipo</h3><div class="paysum"><span id="sw">Chagua kifurushi</span><b id="st"></b></div>
-  <label>Namba ya simu ya kulipia</label><input id="ph" type="tel" inputmode="tel" placeholder="0712345678" autocomplete="tel">
+  <label>Namba ya simu ya kulipia</label><input id="ph" type="tel" inputmode="tel" placeholder="0712345678" autocomplete="tel"><div class="muted" style="margin:-2px 0 10px">⚠️ Weka namba yenye salio la kutosha. Pesa ya kulipia coins itakatwa kwenye namba hii.</div>
   <label>Mtandao</label><select id="pv"><option value="">Tambua automatically</option><option>Mpesa</option><option>Tigo</option><option>Airtel</option><option>Halopesa</option><option>Azampesa</option></select>
   <button id="buy">Lipa sasa</button><div id="pst" class="muted" style="margin-top:8px"></div></div>`:'<p class="muted">Vifurushi havijawekwa bado.</p>'}
   ${w.orders.length?`<div class="sec"><h2>Maombi yako</h2></div>`+w.orders.map(o=>`<div class="match row sp"><span>${o.plan_days?`⭐ Unlimited siku ${o.plan_days}`:`${o.coins} coins`} · TSh ${o.price_tzs.toLocaleString()}</span><span class="pill ${o.status==="approved"?"won":o.status==="rejected"?"lost":""}">${ORD[o.status]}</span></div>`).join(""):""}
