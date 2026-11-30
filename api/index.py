@@ -435,7 +435,7 @@ def buy():
                                           customer_name=u["name"][:40], **({"provider": prov} if prov else {}))
     except Exception as e:
         q("update coin_orders set status='rejected' where id=%s", (o["id"],), commit=True)
-        app.logger.warning("dalipay create_collection failed: %s", e)
+        app.logger.warning("dalipay create_collection failed: %s | type=%s code=%s", e, type(e).__name__, getattr(e, "code", None))
         if isinstance(e, ValueError) or getattr(e, "code", None) == 400:
             raise ValueError(getattr(e, "message", None) or str(e))
         raise ValueError("Imeshindwa kuanzisha malipo. Jaribu tena baadaye.")
