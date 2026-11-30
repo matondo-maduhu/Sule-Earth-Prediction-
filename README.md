@@ -16,3 +16,11 @@ Funguo za Dalipay na Supabase zibaki kwenye backend (Vercel env) pekee.
 
 ## PWA
 App inasakinishwa kama app (Chrome/Android: kitufe cha "Sakinisha"; iPhone: Share > Add to Home Screen). Inafanya kazi offline kwa ukurasa uliohifadhiwa; data ya `/api` haihifadhiwi kamwe. Ukibadilisha faili za `public/`, badilisha `V` kwenye `sw.js` (mf. `ep-v4`) ili watumiaji wapate toleo jipya.
+
+## Lugha / Language (English + Kiswahili)
+- App inafunguka kwa **English** (default). Mtumiaji anabadilisha kwenye **Akaunti > Language** (pia kwenye ukurasa wa kuingia). Admin: **Nenosiri / Password** page.
+- Chaguo la lugha linahifadhiwa kwenye akaunti (safu `users.lang`) na kwenye kifaa. Arifa za simu (Push) zinatumwa kwa lugha ya kila mtumiaji.
+- **Run tena `schema.sql` kwenye Supabase** (inaongeza safu ya `lang`). Bila hilo, lugha inabadilika kwenye kifaa hicho tu.
+- Kuongeza/kurekebisha tafsiri: hariri `public/i18n.js` (kamusi `EN`: "Kiswahili": "English"). Badilisha `V` kwenye `sw.js` baada ya mabadiliko.
+- Maudhui anayoandika Admin (majina ya mikeka, maelezo, matangazo, majina ya timu) yanaonyeshwa kama yalivyoandikwa.
+

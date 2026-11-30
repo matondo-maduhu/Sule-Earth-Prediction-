@@ -134,3 +134,6 @@ ALTER TABLE coin_orders ADD COLUMN IF NOT EXISTS plan_days INT;
 INSERT INTO plans(name, days, price_tzs)
 SELECT * FROM (VALUES ('Wiki 1',7,5000),('Mwezi 1',30,15000),('Miezi 3',90,35000)) v
 WHERE NOT EXISTS (SELECT 1 FROM plans);
+
+-- Lugha ya mtumiaji (English = default, Kiswahili = sw). Mtumiaji anabadilisha kwenye Akaunti.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS lang TEXT NOT NULL DEFAULT 'en' CHECK (lang IN ('en','sw'));
