@@ -165,6 +165,8 @@ const CTX = [
 
 /* Kanuni za maandishi yenye namba / majina yanayobadilika */
 const RE = [
+  [/^Hitilafu ya seva: (.+)$/, "Server error: $1"],
+  [/^Hitilafu ya seva \((.+)\)$/, "Server error ($1)"],
   [/^Baada ya dak (\d+)$/, "In $1 min"],
   [/^Baada ya saa (\d+)$/, "In $1 h"],
   [/^Mechi (\d+)$/, function (m, el) { return el && el.closest && el.closest(".fm") ? "Match " + m[1] : m[1] + (m[1] === "1" ? " match" : " matches"); }],
