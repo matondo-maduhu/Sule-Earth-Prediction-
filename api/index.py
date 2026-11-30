@@ -370,6 +370,13 @@ def fulfill(o, note):
         q("update users set coins=coins+%s where id=%s", (o["coins"], o["user_id"]))
         q("insert into coin_tx(user_id,amount,kind,note) values(%s,%s,'purchase',%s)", (o["user_id"], o["coins"], note))
 
+@app.get("/api/offers")
+def offers():
+    """Vifurushi na bei: wazi kwa kila mtu (hata asiyeingia). Kununua kunahitaji akaunti."""
+    return jsonify(
+        packages=q("select id,coins,price_tzs from coin_packages where active order by price_tzs"),
+        plans=get_plans())
+
 @app.get("/api/wallet")
 @need("member")
 def wallet():
@@ -472,13 +479,15 @@ def clean_matches(ms):
         try: odds = float(m.get("odds"))
         except (TypeError, ValueError): raise ValueError("Odds si sahihi")
         if not 1.0 < odds <= 1000: raise ValueError("Odds ziwe kubwa kuliko 1.00")
-        if m.get("market") not in MARKETS: raise ValueError("Soko si sahihi")
+        # soko linaweza kuwa lile la orodha au jina la Admin mwenyewe (mf. "Corners Over 8.5")
+        mk = re.sub(r"\s+", " ", str(m.get("market") or "")).strip()[:40]
+        if not mk: raise ValueError("Soko si sahihi")
         a, b = (m.get("team_a") or "").strip()[:80], (m.get("team_b") or "").strip()[:80]
         if not a or not b: raise ValueError("Weka timu zote mbili")
         try: ko = dt.datetime.fromisoformat(m.get("kickoff") or "")
         except ValueError: raise ValueError("Weka tarehe na muda wa mechi")
         res = m.get("result") if m.get("result") in M_RES else "pending"
-        out.append(((m.get("league") or "").strip()[:80], a, b, ko, m["market"], (m.get("pick") or "").strip()[:40], odds, res))
+        out.append(((m.get("league") or "").strip()[:80], a, b, ko, mk, (m.get("pick") or "").strip()[:40], odds, res))
     return out
 
 def recalc(tid):
