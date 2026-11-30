@@ -418,7 +418,7 @@ function setNav(){const h=location.hash||"#/";if(me?.role==="admin")return admin
   const on=href=>h===href||(href==="#/"&&h.startsWith("#/tip/"));
   const a=(href,ic,t,x="")=>`<a href="${href}" class="${on(href)?"on":""}" ${on(href)?'aria-current="page"':""}>${IC[ic]}<span>${t}${x}</span></a>`;
   const bal=(me?`<a class="bal" href="#/coins">${COIN} <b>${me.coins}</b></a>`:"");
-  const cn=`<a href="${me?"#/coins":"#/login"}" class="cn ${on("#/coins")?"on":""}" aria-label="Coins">${IC.coin}<span>Coins</span></a>`;
+  const cn=`<a href="#/coins" class="cn ${on("#/coins")?"on":""}" aria-label="Coins">${IC.coin}<span>Coins</span></a>`;
   $("#nav").innerHTML=`<div class="logo brand"><img src="/icon.svg" alt="">Prediction</div>`+a("#/","home","Mikeka")+a("#/history","hist","Historia")+(me?a("#/alerts","bell","Arifa",me.unread?` <span class="pill free">${me.unread}</span>`:""):"")+cn+a(me?"#/account":"#/login","user",me?"Akaunti":"Ingia")+(me?.role==="admin"?a("#/admin","shield","Admin"):"")+bal;
   $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">Prediction</div>`+bal}
 async function route(){
@@ -434,7 +434,7 @@ async function route(){
     if(h==="#/alerts")return me?await alertsView():authView();
     if(h==="#/login")return authView();
     if(h==="#/account")return me?await accountView():authView();
-    if(h==="#/coins")return me?await coinsView():authView();
+    if(h==="#/coins")return await coinsView();
     if(h.startsWith("#/admin"))return me?.role==="admin"?await adminView():(location.hash="#/");
     return await listView();
   }catch(e){const off=!navigator.onLine||e instanceof TypeError;app.innerHTML=off?`<div class="empty">${IC.ball}<h2>Huna mtandao</h2><p class="muted" style="margin-bottom:14px">Washa data au Wi-Fi kisha jaribu tena.</p><button onclick="route()">Jaribu tena</button></div>`:`<p class="muted">${esc(e.message)}</p>`}}
@@ -560,22 +560,24 @@ async function pollOrder(id,n=0){
   else{const s=$("#pst");if(s)s.textContent="Bado tunasubiri. Ukilipa, coins zitaongezwa zenyewe; fungua Coins tena baadaye."}}
 const BGART=`<svg class="bgart" viewBox="0 0 260 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><defs><linearGradient id="bgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f2a33a"/></linearGradient><linearGradient id="bgf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".85" stop-color="#fff"/></linearGradient><mask id="bgm"><rect width="260" height="170" fill="url(#bgf)"/></mask><g id="bgc"><circle r="20" fill="url(#bgg)" stroke="#b8730f" stroke-width="2"/><circle r="14" fill="none" stroke="#b8730f" stroke-width="1.5" opacity=".55"/><text y="6.5" text-anchor="middle" font-size="19" font-weight="800" font-family="Arial,sans-serif" fill="#7a4a06">$</text></g></defs><g mask="url(#bgm)"><circle cx="205" cy="85" r="78" fill="#8bb8ff" opacity=".22"/><use href="#bgc" transform="translate(215 48) scale(1.7)"/><use href="#bgc" transform="translate(160 125) scale(1.2)"/><use href="#bgc" transform="translate(240 140) scale(.8)"/><use href="#bgc" transform="translate(108 52) scale(.75)"/><use href="#bgc" transform="translate(66 118) scale(.55)"/><path fill="#ffd23f" d="M175 20l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path fill="#ffd23f" opacity=".8" d="M120 150l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g></svg>`;
 async function coinsView(){
-  const w=await api("/wallet");me.coins=w.coins;
+  const guest=!me,w=guest?{...await api("/offers"),coins:0,orders:[],history:[]}:await api("/wallet");if(!guest)me.coins=w.coins;
   const O=[...w.packages.map(p=>({k:"p"+p.id,price:p.price_tzs,what:`${p.coins} coins`,tile:`<b class="num">${COIN} ${p.coins}</b><small>coins</small>`})),
            ...w.plans.map(p=>({k:"u"+p.id,price:p.price_tzs,what:`Unlimited · ${p.name}`,tile:`<b class="num">${esc(p.name)}</b><small>Siku ${p.days}</small>`}))];
   const tiles=a=>`<div class="pk">${a.map(o=>`<button type="button" class="tile" data-k="${o.k}">${o.tile}<span class="tp">TSh ${o.price.toLocaleString()}</span></button>`).join("")}</div>`;
   const P=O.filter(o=>o.k[0]==="p"),U=O.filter(o=>o.k[0]==="u");
   app.innerHTML=`<h1>Coins</h1>
-  <div class="balcard">${BGART}${COIN}<div><small>Salio lako</small><span class="num">${w.coins}</span></div></div>
-  ${me.premium?`<div class="match">⭐ Unlimited hadi <b>${fmtD(me.premium_until)}</b></div>`:""}
+  ${guest?`<p class="muted" style="margin:-2px 0 14px">Angalia vifurushi na bei. Ingia au jisajili ili ununue.</p>`:`<div class="balcard">${BGART}${COIN}<div><small>Salio lako</small><span class="num">${w.coins}</span></div></div>`}
+  ${me?.premium?`<div class="match">⭐ Unlimited hadi <b>${fmtD(me.premium_until)}</b></div>`:""}
   ${U.length?`<div class="sec"><h2>⭐ Unlimited</h2><span>Mikeka yote bila kikomo</span></div>${tiles(U)}`:""}
   ${P.length?`<div class="sec"><h2>Nunua coins</h2><span>Fungua mkeka mmoja mmoja</span></div>${tiles(P)}`:""}
-  ${O.length?`<div class="panel"><h3>Malipo</h3><div class="paysum"><span id="sw">Chagua kifurushi</span><b id="st"></b></div>
+  ${guest?`<div class="panel" style="text-align:center"><h3>Unataka kununua?</h3><p class="muted" style="margin:0 0 12px">Unahitaji akaunti ili kulipia coins au Unlimited.</p><button onclick="location.hash='#/login'">Ingia / Jisajili</button></div>`
+  :O.length?`<div class="panel"><h3>Malipo</h3><div class="paysum"><span id="sw">Chagua kifurushi</span><b id="st"></b></div>
   <label>Namba ya simu ya kulipia</label><input id="ph" type="tel" inputmode="tel" placeholder="0712345678" autocomplete="tel"><div class="muted" style="margin:-2px 0 10px">⚠️ Weka namba yenye salio la kutosha. Pesa ya kulipia coins itakatwa kwenye namba hii.</div>
   <label>Mtandao</label><select id="pv"><option value="">Tambua automatically</option><option>Mpesa</option><option>Tigo</option><option>Airtel</option><option>Halopesa</option><option>Azampesa</option></select>
   <button id="buy">Lipa sasa</button><div id="pst" class="muted" style="margin-top:8px"></div></div>`:'<p class="muted">Vifurushi havijawekwa bado.</p>'}
   ${w.orders.length?`<div class="sec"><h2>Maombi yako</h2></div>`+w.orders.map(o=>`<div class="match row sp"><span>${o.plan_days?`⭐ Unlimited siku ${o.plan_days}`:`${o.coins} coins`} · TSh ${o.price_tzs.toLocaleString()}</span><span class="pill ${o.status==="approved"?"won":o.status==="rejected"?"lost":""}">${ORD[o.status]}</span></div>`).join(""):""}
   ${w.history.length?`<div class="sec"><h2>Historia ya coins</h2></div>`+w.history.map(h=>`<div class="match row sp"><span>${esc(h.note||h.kind)}</span><b style="color:${h.amount>0?"var(--won)":"var(--lost)"}">${h.amount>0?"+":""}${h.amount}</b></div>`).join(""):""}`;
+  if(guest){app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{location.hash="#/login"});return}
   if(!O.length)return;
   let sel=(P[0]||U[0]).k;
   const draw=()=>{const o=O.find(x=>x.k===sel);app.querySelectorAll(".tile").forEach(b=>b.classList.toggle("on",b.dataset.k===sel));$("#sw").innerHTML=`Umechagua: <b>${o.what}</b>`;$("#st").textContent="TSh "+o.price.toLocaleString();$("#buy").textContent="Lipa TSh "+o.price.toLocaleString()};
@@ -724,8 +726,10 @@ function matchRow(m={},n=1){
   d.innerHTML=`<div class="fmh"><b class="mn">Mechi ${n}</b><button type="button" class="bad sm rm">Ondoa</button></div>
   <div class="grid2"><div><label>Timu A</label><input class="ta" value="${esc(m.team_a)}"></div><div><label>Timu B</label><input class="tbm" value="${esc(m.team_b)}"></div></div>
   <div class="grid2"><div><label>Ligi</label><input class="lg" value="${esc(m.league)}"></div><div><label>Muda wa kuanza (saa za Tanzania)</label><input type="datetime-local" class="ko" value="${esc((m.kickoff||"").slice(0,16))}"></div></div>
-  <div class="grid2"><div><label>Soko</label><select class="mkt">${MARKETS.map(x=>`<option ${x===m.market?"selected":""}>${x}</option>`).join("")}</select></div><div><label>Odds</label><input class="od" type="number" step="0.01" min="1.01" inputmode="decimal" value="${m.odds??""}"></div></div>
+  <div class="grid2"><div><label>Soko</label><select class="mkt">${MARKETS.map(x=>`<option ${x===m.market?"selected":""}>${x}</option>`).join("")}<option value="__other"${m.market&&!MARKETS.includes(m.market)?" selected":""}>✏️ Nyingine (andika)</option></select><input class="mkc" maxlength="40" placeholder="Andika soko, mf. Corners Over 8.5" value="${m.market&&!MARKETS.includes(m.market)?esc(m.market):""}" style="margin-top:6px" hidden></div><div><label>Odds</label><input class="od" type="number" step="0.01" min="1.01" inputmode="decimal" value="${m.odds??""}"></div></div>
   <label>Chaguo (hiari, mf. 2-1 kwa Correct Score / HT-FT)</label><input class="pik" value="${esc(m.pick)}">`;
+  const sl=d.querySelector(".mkt"),ci=d.querySelector(".mkc");
+  sl.onchange=()=>{ci.hidden=sl.value!=="__other";if(!ci.hidden)ci.focus()};ci.hidden=sl.value!=="__other";
   d.dataset.id=m.id||"";d.dataset.res=m.result||"pending";return d}
 function tipForm(box,t){
   box.innerHTML=`<div class="panel"><h3>Taarifa za mkeka</h3><label>Jina la mkeka</label><input id="ti" value="${esc(t?.title)}" placeholder="mf. Mkeka wa leo">
@@ -742,7 +746,7 @@ function tipForm(box,t){
   (t?.matches?.length?t.matches:[{}]).forEach(add);$("#add").onclick=()=>add({});
   const save=async status=>{try{
     const body={title:$("#ti").value,description:$("#de").value,tip_date:$("#da").value,is_free:$("#fr").checked,coin_price:$("#cp").value,notify_change:!!$("#nc")?.checked,status,
-      matches:[...ms.querySelectorAll(".fm")].map(r=>({team_a:r.querySelector(".ta").value,team_b:r.querySelector(".tbm").value,league:r.querySelector(".lg").value,kickoff:r.querySelector(".ko").value,market:r.querySelector(".mkt").value,odds:r.querySelector(".od").value,pick:r.querySelector(".pik").value,result:r.dataset.res}))};
+      matches:[...ms.querySelectorAll(".fm")].map(r=>({team_a:r.querySelector(".ta").value,team_b:r.querySelector(".tbm").value,league:r.querySelector(".lg").value,kickoff:r.querySelector(".ko").value,market:r.querySelector(".mkt").value==="__other"?r.querySelector(".mkc").value:r.querySelector(".mkt").value,odds:r.querySelector(".od").value,pick:r.querySelector(".pik").value,result:r.dataset.res}))};
     await api(t?.id?"/admin/tips/"+t.id:"/admin/tips",{method:t?.id?"PUT":"POST",body});toast(status==="published"?"Imechapishwa":"Imehifadhiwa");go("tips")}catch(e){toast(e.message)}};
   $("#sd").onclick=()=>save(t?.status==="published"?"published":"draft");$("#sp").onclick=()=>save("published")}
 
