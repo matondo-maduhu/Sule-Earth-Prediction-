@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="sw"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eaf1ff"><link rel="manifest" href="/manifest.json">
-<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Mikeka ya michezo kila siku."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Earth Prediction"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Earth Prediction</title>
+<link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="description" content="Daily sports tips."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Earth Prediction"><meta name="apple-mobile-web-app-status-bar-style" content="default"><title>Earth Prediction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0f1410;--sf:#18201a;--sf2:#202a22;--ln:#2c382e;--tx:#eef0e8;--mu:#8d9a8b;--ac:#f2a33a;--won:#5fbf7f;--lost:#e5645a;--stub:96px;color-scheme:dark}
@@ -352,6 +352,7 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px
 .opt.on{background:var(--sf2);color:var(--ac)}.opt i{font-style:normal;font-weight:800}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
+<script src="/i18n.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$("#app");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -362,8 +363,8 @@ const COIN=`<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx=
 const ST={draft:"Draft",published:"Imechapishwa",hidden:"Imefichwa"};
 let token=localStorage.getItem("t"),me=null,tab="stats";
 const pill=r=>`<span class="pill ${r}">${RES[r]||r}</span>`;
-const fmt=d=>d?new Date(d).toLocaleString("sw",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
-const fmtD=d=>d?new Date(d).toLocaleDateString("sw",{day:"numeric",month:"short",year:"numeric"}):"";
+const fmt=d=>d?new Date(d).toLocaleString(LOC(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const fmtD=d=>d?new Date(d).toLocaleDateString(LOC(),{day:"numeric",month:"short",year:"numeric"}):"";
 const ico=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const IC={coin:COIN,home:ico('<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'),bell:ico('<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21h4"/>'),user:ico('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),shield:ico('<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'),lock:ico('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>')};
 const hsh=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return h};
@@ -402,7 +403,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.className="show";setTime
 async function api(p,o={}){
   const r=await fetch("/api"+p,{method:o.method||"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:o.body?JSON.stringify(o.body):undefined});
   let d={};try{d=await r.json()}catch{}
-  if(!r.ok)throw new Error(d.error||"Hitilafu imetokea");return d}
+  if(!r.ok)throw new Error(T(d.error||"Hitilafu imetokea"));return d}
 const busy=()=>app.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
 function setNav(){const h=location.hash||"#/";if(me?.role==="admin")return adminNav(h);
   const on=href=>h===href||(href==="#/"&&h.startsWith("#/tip/"));
@@ -413,7 +414,7 @@ function setNav(){const h=location.hash||"#/";if(me?.role==="admin")return admin
   $("#top").innerHTML=`<div class="brand"><img src="/icon.svg" alt="">Prediction</div>`+bal}
 async function route(){
   busy();scrollTo(0,0);
-  const hh=location.hash||"#/";if(token){try{const r0=await api("/me");me=r0.user}catch{token=null;localStorage.removeItem("t")}}
+  const hh=location.hash||"#/";if(token){try{const r0=await api("/me");me=r0.user;if(me&&me.lang&&localStorage.getItem("lang")===null)setLang(me.lang)}catch{token=null;localStorage.removeItem("t")}}
   setNav();const h=location.hash||"#/";
   try{
     if(me?.role==="admin"&&!/^#\/(admin|tip\/|password)/.test(h))return void(location.hash="#/admin");
@@ -432,7 +433,7 @@ addEventListener("hashchange",route);
 let home=null,flt="all",fresh=0;
 const streak=f=>{let n=0;for(let i=f.length-1;i>=0&&f[i]==="won";i--)n++;return n};
 const nextKick=t=>(t.matches||[]).filter(m=>m.result==="pending"&&m.kickoff).map(m=>m.kickoff).sort()[0];
-const rel=d=>{const m=Math.round((new Date(d)-Date.now())/6e4);if(m<=0)return"Inaendelea";if(m<60)return`Baada ya dak ${m}`;const h=Math.floor(m/60);if(h<24)return`Baada ya saa ${h}`;return new Date(d).toLocaleDateString("sw",{day:"numeric",month:"short"})};
+const rel=d=>{const m=Math.round((new Date(d)-Date.now())/6e4);if(m<=0)return"Inaendelea";if(m<60)return`Baada ya dak ${m}`;const h=Math.floor(m/60);if(h<24)return`Baada ya saa ${h}`;return new Date(d).toLocaleDateString(LOC(),{day:"numeric",month:"short"})};
 const hero=(s,anim)=>`<section class="hero in"><svg class="pitch" viewBox="0 0 120 160" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="112" height="152"/><path d="M4 80h112"/><circle cx="60" cy="80" r="20"/><rect x="30" y="4" width="60" height="26"/><rect x="30" y="130" width="60" height="26"/></svg>
   ${s.rate==null?'<div class="eyebrow">Win rate · siku 30</div><div class="rate" style="font-size:34px;margin-top:6px">Inaanza hivi karibuni</div><div class="muted">Takwimu zitaonekana mikeka ikikamilika.</div>'
   :`<div class="hr"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7b955"/><stop offset="1" stop-color="#5fbf7f"/></linearGradient></defs><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg${anim?" an":""}" cx="60" cy="60" r="52" style="--to:${(326.7*(1-s.rate/100)).toFixed(1)}"/></svg><div class="rv"><div><span id="rn" data-v="${s.rate}">${anim?0:s.rate}</span><small>%</small></div></div></div>
@@ -480,6 +481,12 @@ async function tipView(id){
   :(t.description?`<p class="in" style="margin:0 0 12px;color:var(--mu)">${esc(t.description)}</p>`:"")+t.matches.map(mc).join(""))+`</div>`;
   $("#sh").onclick=async()=>{try{if(navigator.share)await navigator.share({title:t.title,url:location.href});else{await navigator.clipboard.writeText(location.href);toast("Link imenakiliwa")}}catch{}}}
 
+const langBox=()=>`<div class="match" id="lgb" style="margin-top:14px"><b>${LANG==="sw"?"Lugha":"Language"}</b><div class="row" style="margin-top:8px"><button type="button" class="sm${LANG==="en"?"":" ghost"}" data-l="en">English</button><button type="button" class="sm${LANG==="sw"?"":" ghost"}" data-l="sw">Kiswahili</button></div></div>`;
+function bindLang(after){app.querySelectorAll("#lgb [data-l]").forEach(b=>b.onclick=()=>chooseLang(b.dataset.l,after))}
+async function chooseLang(l,after){
+  if(l===LANG)return;
+  if(token){try{await api("/me/lang",{method:"POST",body:{lang:l}});if(me)me.lang=l}catch(e){/* schema.sql haijaendeshwa bado: lugha inabadilika kwenye kifaa hiki tu */}}
+  setLang(l);(after||route)()}
 function authView(mode="login"){
   const reg=mode==="register";
   app.innerHTML=`<div class="hero"><div class="brand" style="font-size:28px"><img src="/icon.svg" alt="">Earth Prediction</div><p class="muted" style="margin-top:6px">Mikeka ya michezo kila siku. Ingia au jisajili kufungua mikeka.</p></div><h1>${reg?"Jisajili":"Ingia"}</h1>
@@ -487,10 +494,12 @@ function authView(mode="login"){
   <label>Email</label><input id="e" type="email" autocomplete="email">
   <label>Nenosiri</label><input id="p" type="password" autocomplete="${reg?"new":"current"}-password">
   <div class="row" style="margin-top:8px"><button id="go">${reg?"Fungua akaunti":"Ingia"}</button>
-  <button class="ghost" id="sw">${reg?"Nina akaunti":"Sina akaunti? Jisajili"}</button></div>`;
+  <button class="ghost" id="sw">${reg?"Nina akaunti":"Sina akaunti? Jisajili"}</button></div>${langBox()}`;
+  bindLang(()=>authView(mode));
   $("#sw").onclick=()=>authView(reg?"login":"register");
   $("#go").onclick=async()=>{try{
-    const r=await api(reg?"/register":"/login",{method:"POST",body:{name:reg?$("#n").value:undefined,email:$("#e").value,password:$("#p").value}});
+    const r=await api(reg?"/register":"/login",{method:"POST",body:{name:reg?$("#n").value:undefined,email:$("#e").value,password:$("#p").value,lang:LANG}});
+    if(reg)setLang(LANG);else if(r.user.lang)setLang(r.user.lang);
     token=r.token;me=r.user;localStorage.setItem("t",token);tab="stats";location.hash=me.role==="admin"?"#/admin":"#/";route()}catch(e){toast(e.message)}}}
 
 function lockBox(t){
@@ -507,7 +516,8 @@ function pwView(forced){
   app.innerHTML=`<h1>${forced?"Weka nenosiri jipya":"Badilisha nenosiri"}</h1>${forced?'<p class="muted" style="margin-bottom:8px">Admin amekuwekea nenosiri la muda. Weka jipya ili uendelee.</p>':""}
   <label>${forced?"Nenosiri la muda":"Nenosiri la sasa"}</label><input id="cp0" type="password" autocomplete="current-password">
   <label>Nenosiri jipya (herufi 8+)</label><input id="np" type="password" autocomplete="new-password">
-  <div class="row" style="margin-top:8px"><button id="sv">Hifadhi</button>${forced?"":'<button class="ghost" id="bk">Rudi</button>'}</div>`;
+  <div class="row" style="margin-top:8px"><button id="sv">Hifadhi</button>${forced?"":'<button class="ghost" id="bk">Rudi</button>'}</div>${forced?"":langBox()}`;
+  bindLang();
   $("#sv").onclick=async()=>{try{const r=await api("/me/password",{method:"POST",body:{current:$("#cp0").value,new:$("#np").value}});
     token=r.token;localStorage.setItem("t",token);me=r.user;toast("Nenosiri limebadilishwa");location.hash="#/";route()}catch(e){toast(e.message)}};
   if(!forced)$("#bk").onclick=()=>location.hash=me.role==="admin"?"#/admin":"#/account"}
@@ -550,7 +560,9 @@ async function accountView(){
   app.innerHTML=`<h1>Akaunti</h1><div class="match"><b>${esc(me.name)}</b><div class="muted">${esc(me.email)}</div>
   <div style="margin-top:8px">${me.role==="admin"?"Admin":me.premium?`Premium hadi ${fmtD(me.premium_until)}`:"Akaunti ya kawaida"}</div></div>
   <a class="balcard" href="#/coins" style="text-decoration:none;color:inherit">${BGART}${COIN}<span class="num">${w.coins}</span><span class="muted">coins · Nunua zaidi</span></a>
+  ${langBox()}
   <div class="row" style="margin-top:16px"><button class="ghost" onclick="location.hash='#/password'">Badilisha nenosiri</button><button class="ghost" id="out">Toka</button></div>`;
+  bindLang();
   $("#out").onclick=()=>{token=null;me=null;localStorage.removeItem("t");location.hash="#/";route()}}
 
 const b64u=k=>{const r=atob((k+"=".repeat((4-k.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
@@ -609,7 +621,7 @@ async function adminView(){
   dd.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const k=b.dataset.g;shut();k==="pw"?location.hash="#/password":k==="out"?logout():go(k)});
   await({stats:vStats,new:vNew,tips:vTips,orders:vOrders,users:vUsers,prices:vPrices,notify:vNotify})[tab]($("#ab"))}
 async function vStats(box){const {stats:s,series:r}=await api("/admin/stats");
-  const L=r.labels.map(l=>new Date(l).toLocaleDateString("sw",{day:"numeric",month:"short",timeZone:"UTC"}));
+  const L=r.labels.map(l=>new Date(l).toLocaleDateString(LOC(),{day:"numeric",month:"short",timeZone:"UTC"}));
   const KP=[["card","Mapato (TSh)",kfmt(s.revenue),"#16a34a",r.revenue,`+${kfmt(sum(r.revenue))} siku 7`,"orders"],["user","Watumiaji",s.users,"#2563eb",r.signups,`+${sum(r.signups)} siku 7`,"users"],["star","Premium hai",s.premium,"#f2a33a",null,`${s.users?Math.round(s.premium/s.users*100):0}% ya watumiaji`,"users"],["doc","Zilizochapishwa",s.published,"#2563eb",null,`${s.drafts||0} draft`,"tips"],["hour","Zinasubiri matokeo",s.pending,"#f2a33a",null,"Weka matokeo","tips"],["card","Oda zinasubiri",s.pending_orders,"#e0443a",null,s.pending_orders?"Zinahitaji uamuzi":"Hakuna","orders"]];
   const todo=[[s.pending_orders,"Oda za malipo zinasubiri","orders"],[s.pending,"Mikeka inasubiri matokeo","tips"],[s.drafts,"Draft hazijachapishwa","tips"]].filter(x=>x[0]>0);
   const tot=s.won+s.lost,pc=tot?s.won/tot*100:0;

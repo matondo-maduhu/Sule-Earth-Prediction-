@@ -2,8 +2,8 @@
   "id": "/",
   "name": "Earth Prediction",
   "short_name": "Earth Prediction",
-  "description": "Mikeka ya michezo kila siku.",
-  "lang": "sw",
+  "description": "Daily sports tips.",
+  "lang": "en",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -42,7 +42,7 @@
   ],
   "shortcuts": [
     {
-      "name": "mikeka",
+      "name": "Tips",
       "url": "/#/",
       "icons": [
         {
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "name": "arifa",
+      "name": "Alerts",
       "url": "/#/alerts",
       "icons": [
         {
