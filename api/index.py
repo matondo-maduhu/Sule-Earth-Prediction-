@@ -32,6 +32,7 @@ CLOSE_MIN = 15  # mauzo yanafungwa dakika hizi kabla ya mechi ya kwanza
 PROVIDERS = ["Mpesa", "Tigo", "Airtel", "Halopesa", "Azampesa"]
 MARKETS = ["Over 1.5", "Over 2.5", "Over 3.5", "Under 2.5", "GG", "NG", "Home Win", "Away Win",
            "Draw", "1X", "X2", "12", "Correct Score", "HT/FT"]
+LANGS = ("en", "sw")  # lugha za app: English (default) na Kiswahili
 M_RES = ("pending", "won", "lost", "cancelled")
 T_RES = M_RES + ("completed",)
 
@@ -73,7 +74,13 @@ def _fail(e):
     return err("Hitilafu ya seva", 500)
 
 # ---------- auth ----------
+def _check_secret():
+    # Bila JWT_SECRET imara, mtu yeyote angeweza kutengeneza token bandia (hata ya Admin)
+    if len(SECRET) < 16:
+        raise RuntimeError("JWT_SECRET haijawekwa au ni fupi (weka herufi 16+ kwenye Vercel Environment Variables)")
+
 def make_token(u):
+    _check_secret()
     return jwt.encode({"sub": str(u["id"]), "v": u["token_version"], "exp": dt.datetime.utcnow() + dt.timedelta(days=7)}, SECRET, "HS256")
 
 def promote(u):
@@ -85,6 +92,7 @@ def promote(u):
 def current_user():
     h = request.headers.get("Authorization", "")
     if not h.startswith("Bearer "): return None
+    _check_secret()
     try: d = jwt.decode(h[7:], SECRET, algorithms=["HS256"])
     except jwt.PyJWTError: return None
     u = promote(q("select * from users where id=%s", (int(d["sub"]),), one=True))
@@ -109,7 +117,7 @@ def need(role):
 
 def user_out(u):
     return {"id": u["id"], "name": u["name"], "email": u["email"], "role": u["role"],
-            "premium": is_premium(u), "premium_until": iso(u["premium_until"]), "is_active": u["is_active"], "coins": u["coins"], "must_change": u["must_change_pw"]}
+            "premium": is_premium(u), "premium_until": iso(u["premium_until"]), "is_active": u["is_active"], "coins": u["coins"], "must_change": u["must_change_pw"], "lang": u.get("lang") or "en"}
 
 @app.post("/api/register")
 def register():
@@ -119,9 +127,25 @@ def register():
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email): raise ValueError("Email si sahihi")
     if len(pw) < 8: raise ValueError("Nenosiri liwe na herufi 8 au zaidi")
     role = "admin" if ADMIN_EMAIL and email == ADMIN_EMAIL else "user"
-    u = q("insert into users(name,email,password_hash,role) values(%s,%s,%s,%s) returning *",
-          (name, email, generate_password_hash(pw), role), one=True, commit=True)
+    lang = d.get("lang") if d.get("lang") in LANGS else "en"
+    try:
+        u = q("insert into users(name,email,password_hash,role,lang) values(%s,%s,%s,%s,%s) returning *",
+              (name, email, generate_password_hash(pw), role, lang), one=True, commit=True)
+    except psycopg2.errors.UndefinedColumn:  # schema.sql mpya haijaendeshwa bado
+        db().rollback()
+        u = q("insert into users(name,email,password_hash,role) values(%s,%s,%s,%s) returning *",
+              (name, email, generate_password_hash(pw), role), one=True, commit=True)
     return jsonify(token=make_token(u), user=user_out(u))
+
+@app.post("/api/me/lang")
+@need("user")
+def set_lang():
+    lang = (request.get_json(silent=True) or {}).get("lang")
+    if lang not in LANGS: raise ValueError("Lugha si sahihi")
+    try: q("update users set lang=%s where id=%s", (lang, g.user["id"]), commit=True)
+    except psycopg2.errors.UndefinedColumn:
+        db().rollback(); raise ValueError("Endesha schema.sql kwenye Supabase kwanza (safu ya lugha haipo)")
+    return jsonify(ok=True, lang=lang)
 
 @app.post("/api/login")
 def login():
@@ -145,15 +169,35 @@ def me():
     return jsonify(user=u)
 
 # ---------- notifications ----------
-def push(title, body, url, user_id=None):
+# Arifa za mfumo zinahifadhiwa kwa Kiswahili; kila mtumiaji anaziona kwa lugha yake (English ni default).
+# Matangazo ya Admin (kind="announcement") yanaonyeshwa kama yalivyoandikwa.
+_N_TIP, _N_CHG, _N_RES = "Mkeka mpya: ", "Mkeka umebadilishwa: ", "Matokeo: "
+def notif_text(kind, title, body, lang):
+    if lang != "en": return title, body
+    if kind == "tip" and title.startswith(_N_TIP):
+        return "New tip: " + title[len(_N_TIP):], "A new tip has been published. Open to see."
+    if kind == "change" and title.startswith(_N_CHG):
+        return "Tip updated: " + title[len(_N_CHG):], "There are changes to this tip."
+    if kind == "result" and title.startswith(_N_RES):
+        return "Result: " + title[len(_N_RES):], {"Mkeka umeshinda ✅": "Tip won ✅", "Mkeka haukushinda": "Tip lost"}.get(body, body)
+    return title, body
+
+def _push_subs(user_id):
+    where, args = (" and ps.user_id=%s", (user_id,)) if user_id else ("", ())
+    base = " from push_subscriptions ps join users u on u.id=ps.user_id where u.is_active" + where + " limit 500"
+    try: return q("select ps.*, u.lang" + base, args)
+    except psycopg2.errors.UndefinedColumn:  # schema.sql mpya haijaendeshwa bado
+        db().rollback(); return q("select ps.*" + base, args)
+
+def push(title, body, url, user_id=None, kind="info"):
     pub, priv = os.environ.get("VAPID_PUBLIC_KEY"), os.environ.get("VAPID_PRIVATE_KEY")
     sub = os.environ.get("VAPID_SUBJECT") or ("mailto:" + ADMIN_EMAIL if ADMIN_EMAIL else "")
     if not (pub and priv and sub): return
     from pywebpush import webpush, WebPushException
-    sql = "select ps.* from push_subscriptions ps join users u on u.id=ps.user_id where u.is_active"
-    subs = q(sql + (" and ps.user_id=%s" if user_id else "") + " limit 500", (user_id,) if user_id else ())
-    payload = json.dumps({"title": title, "body": body, "url": url})
+    subs = _push_subs(user_id)
     def send(s):
+        t, b = notif_text(kind, title, body, s.get("lang") or "en")
+        payload = json.dumps({"title": t, "body": b, "url": url})
         try:
             webpush({"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}}, data=payload,
                     vapid_private_key=priv, vapid_claims={"sub": sub}, ttl=3600)
@@ -171,7 +215,7 @@ def notify(title, body="", url="#/", kind="info", user_id=None):
     try:
         q("insert into notifications(user_id,title,body,url,kind) values(%s,%s,%s,%s,%s)",
           (user_id, title[:120], body[:300], url, kind), commit=True)
-        push(title[:120], body[:300], url, user_id)
+        push(title[:120], body[:300], url, user_id, kind)
     except Exception as e:
         db().rollback(); app.logger.warning("notify failed: %s", e)
 
@@ -393,7 +437,7 @@ def save_tip(tid, d):
     if not title: raise ValueError("Weka jina la mkeka")
     status = d.get("status") if d.get("status") in ("draft", "published", "hidden") else "draft"
     try: day = dt.date.fromisoformat(d.get("tip_date") or "")
-    except ValueError: day = dt.date.today()
+    except ValueError: day = (dt.datetime.utcnow() + dt.timedelta(hours=TZ_H)).date()
     ms = clean_matches(d.get("matches"))
     try: price = max(0, min(int(d.get("coin_price") or 0), 100000))
     except (TypeError, ValueError): raise ValueError("Bei ya coins si sahihi")
@@ -492,6 +536,7 @@ def admin_users():
 @app.post("/api/admin/users/<int:uid>/premium")
 @need("admin")
 def set_premium(uid):
+    target_user(uid)
     days = int((request.get_json(silent=True) or {}).get("days", 0))
     if days <= 0:
         q("update users set premium_until=NULL where id=%s", (uid,), commit=True)
@@ -504,6 +549,7 @@ def set_premium(uid):
 @need("admin")
 def set_active(uid):
     if uid == g.user["id"]: raise ValueError("Huwezi kujisimamisha mwenyewe")
+    target_user(uid)
     on = bool((request.get_json(silent=True) or {}).get("active"))
     q("update users set is_active=%s where id=%s", (on, uid), commit=True)
     return jsonify(ok=True)
@@ -576,6 +622,7 @@ def del_plan(pid):
 @app.post("/api/admin/users/<int:uid>/coins")
 @need("admin")
 def adjust_coins(uid):
+    target_user(uid)
     try: n = int((request.get_json(silent=True) or {}).get("amount", 0))
     except (TypeError, ValueError): raise ValueError("Kiasi si sahihi")
     if n == 0 or abs(n) > 100000: raise ValueError("Kiasi si sahihi")
@@ -616,7 +663,10 @@ def notifications():
     seen = g.user["notif_seen_at"]
     rows = q("select id,title,body,url,kind,created_at from notifications where user_id is null or user_id=%s order by id desc limit 30",
              (g.user["id"],))
-    for r in rows: r["unread"] = r["created_at"] > seen
+    lang = g.user.get("lang") or "en"
+    for r in rows:
+        r["unread"] = r["created_at"] > seen
+        r["title"], r["body"] = notif_text(r["kind"], r["title"], r["body"], lang)
     return jsonify(items=rows)
 
 @app.post("/api/notifications/seen")
@@ -637,8 +687,10 @@ def announce():
 @app.get("/api/admin/notifications")
 @need("admin")
 def admin_notifications():
-    return jsonify(items=q("select id,title,body,kind,created_at from notifications where user_id is null order by id desc limit 30"),
-                   subs=q("select count(*) c from push_subscriptions", one=True)["c"])
+    lang = g.user.get("lang") or "en"
+    items = q("select id,title,body,kind,created_at from notifications where user_id is null order by id desc limit 30")
+    for r in items: r["title"], r["body"] = notif_text(r["kind"], r["title"], r["body"], lang)
+    return jsonify(items=items, subs=q("select count(*) c from push_subscriptions", one=True)["c"])
 
 # ---------- password & user management ----------
 @app.post("/api/me/password")
