@@ -341,6 +341,15 @@ label.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px
 .paysum{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--sf2);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .paysum b{color:var(--navy)}
 #buy{width:100%;margin-top:4px}
+
+/* select maalum */
+.csel{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:8px;box-shadow:none;font-weight:500;text-align:left}
+.csel svg{width:18px;height:18px;flex:none;color:var(--mu);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.csel:active{background:var(--sf2)}.fm .csel{margin-bottom:6px}
+.dbox.sheet{text-align:left;padding:16px 10px 10px;max-height:72vh;overflow:auto}
+.dbox.sheet h3{padding:0 10px 8px;font-size:17px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;color:var(--tx);box-shadow:none;border-radius:14px;padding:14px 12px;font-weight:600;text-align:left}
+.opt.on{background:var(--sf2);color:var(--ac)}.opt i{font-style:normal;font-weight:800}
 </style></head><body>
 <header id="top"></header><nav id="nav"></nav><main id="app"></main><div id="toast"></div>
 <script>
@@ -373,6 +382,22 @@ function dlg(o){return new Promise(res=>{
   const c=w.querySelector("#cpy");if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(o.secret);c.textContent="✅ Imenakiliwa"}catch{c.textContent="Bonyeza na ushikilie nenosiri kunakili"}};
   document.addEventListener("keydown",key);document.body.append(w);w.querySelector(".ok").focus()})}
 const ask=o=>dlg(o);
+function csel(sel){
+  if(sel.dataset.cs)return;sel.dataset.cs=1;sel.style.display="none";
+  const lb=sel.previousElementSibling,title=lb&&lb.tagName==="LABEL"?lb.textContent.trim():"Chagua";
+  const b=document.createElement("button");b.type="button";b.className="csel";
+  b.innerHTML=`<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  const upd=()=>b.firstChild.textContent=sel.options[sel.selectedIndex]?.text||"";upd();
+  b.onclick=()=>{
+    const w=document.createElement("div");w.className="dlg";
+    w.innerHTML=`<div class="dbox sheet" role="listbox"><h3>${esc(title)}</h3>${[...sel.options].map((o,i)=>`<button type="button" class="opt${i===sel.selectedIndex?" on":""}" data-i="${i}">${esc(o.text)}${i===sel.selectedIndex?"<i>✓</i>":""}</button>`).join("")}</div>`;
+    const done=()=>{document.removeEventListener("keydown",key);w.classList.add("out");setTimeout(()=>{w.remove();b.focus()},150)};
+    const key=e=>{if(e.key==="Escape")done()};
+    w.onclick=e=>{if(e.target===w)done()};
+    w.querySelectorAll(".opt").forEach(x=>x.onclick=()=>{sel.selectedIndex=+x.dataset.i;sel.dispatchEvent(new Event("change",{bubbles:true}));upd();done()});
+    document.addEventListener("keydown",key);document.body.append(w)};
+  sel.after(b)}
+new MutationObserver(()=>app.querySelectorAll("select:not([data-cs])").forEach(csel)).observe(app,{childList:true,subtree:true});
 function toast(m){const t=$("#toast");t.textContent=m;t.className="show";setTimeout(()=>t.className="",2400)}
 async function api(p,o={}){
   const r=await fetch("/api"+p,{method:o.method||"GET",headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},body:o.body?JSON.stringify(o.body):undefined});
