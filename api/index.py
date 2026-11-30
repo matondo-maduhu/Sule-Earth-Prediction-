@@ -27,6 +27,8 @@ app.wsgi_app = _FixPath(app.wsgi_app)
 SECRET = os.environ.get("JWT_SECRET", "")
 DB_URL = os.environ.get("DATABASE_URL", "")
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "").strip().lower()
+TZ_H = int(os.environ.get("TZ_OFFSET_HOURS", "3"))  # muda wa mechi unaingizwa kwa saa za Tanzania (UTC+3)
+CLOSE_MIN = 15  # mauzo yanafungwa dakika hizi kabla ya mechi ya kwanza
 PROVIDERS = ["Mpesa", "Tigo", "Airtel", "Halopesa", "Azampesa"]
 MARKETS = ["Over 1.5", "Over 2.5", "Over 3.5", "Under 2.5", "GG", "NG", "Home Win", "Away Win",
            "Draw", "1X", "X2", "12", "Correct Score", "HT/FT"]
@@ -174,9 +176,13 @@ def notify(title, body="", url="#/", kind="info", user_id=None):
         db().rollback(); app.logger.warning("notify failed: %s", e)
 
 # ---------- tips (user side) ----------
+def ko_iso(v):
+    # kickoff inahifadhiwa kama saa za Tanzania (TZ_H); tunaituma na offset ili kila mtumiaji aone saa za kwake
+    return v.isoformat() + "%+03d:00" % TZ_H
+
 def match_out(m):
     return {"id": m["id"], "league": m["league"], "team_a": m["team_a"], "team_b": m["team_b"],
-            "kickoff": iso(m["kickoff"]), "market": m["market"], "pick": m["pick"],
+            "kickoff": ko_iso(m["kickoff"]), "market": m["market"], "pick": m["pick"],
             "odds": m["odds"], "result": m["result"]}
 
 def unlocked_ids(u):
@@ -186,12 +192,17 @@ def unlocked_ids(u):
 def can_view(u, t, owned):
     return bool(t["is_free"] or is_premium(u) or t["id"] in owned)
 
+def sales_closed(ms):
+    ks = [m["kickoff"] for m in ms if m["result"] != "cancelled"]
+    return bool(ks) and min(ks) - dt.timedelta(minutes=CLOSE_MIN) <= dt.datetime.utcnow() + dt.timedelta(hours=TZ_H)
+
 def tip_out(t, full):
     o = {k: t[k] for k in ("id", "title", "status", "result", "total_odds", "is_free", "coin_price")}
     o["tip_date"] = iso(t["tip_date"])
     ms = q("select * from tip_matches where tip_id=%s order by kickoff,id", (t["id"],))
     o["match_count"] = len(ms)
     o["locked"] = not full
+    o["closed"] = sales_closed(ms)
     if full:  # maudhui yaliyofichwa HAYATUMWI kabisa kwa asiye na ruhusa
         o["description"] = t["description"]
         o["matches"] = [match_out(m) for m in ms]
@@ -221,6 +232,9 @@ def unlock(tid):
     t = q("select * from tips where id=%s and status='published'", (tid,), one=True)
     if not t: return err("Mkeka haupatikani", 404)
     if t["is_free"] or is_premium(u): return jsonify(ok=True, coins=u["coins"])
+    if tid in unlocked_ids(u): return jsonify(ok=True, coins=u["coins"])
+    if sales_closed(q("select kickoff,result from tip_matches where tip_id=%s", (tid,))):
+        return err("Mauzo ya mkeka huu yamefungwa (dakika %d kabla ya mechi ya kwanza)" % CLOSE_MIN, 403)
     price = t["coin_price"]
     if price <= 0: return err("Mkeka huu ni wa Premium pekee", 403)
     # hatua zote kwenye transaction moja: hakuna kukatwa mara mbili
