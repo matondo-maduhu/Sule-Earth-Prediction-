@@ -411,12 +411,12 @@ const wallet=()=>me?`<a class="wallet in" href="#/coins" style="--i:1">${COIN}<d
 const slip=(t,i=0)=>{const ms=t.matches||[],m=ms[0],rs=t.result==="won"||t.result==="lost"?t.result:"",k=nextKick(t);
   const legs=ms.length?ms.map(x=>`<i class="${x.result}"></i>`).join(""):Array(Math.min(t.match_count,8)).fill("<i></i>").join("");
   const lg=[...new Set(ms.map(x=>x.league).filter(Boolean))];
-  const sub=rs==="won"?"Imeshinda":rs==="lost"?"Imepoteza":t.locked?"Imefungwa":k?rel(k):"Inasubiri";
+  const sub=rs==="won"?"Imeshinda":rs==="lost"?"Imepoteza":t.locked?(t.closed?"Mauzo yamefungwa":"Imefungwa"):k?rel(k):"Inasubiri";
   const tb=t.locked?"":`<div class="dt" hidden><div class="gw"><table class="gh"><thead><tr><th>Mechi</th><th>Chaguo</th><th class="r">Odds</th><th>Hali</th></tr></thead><tbody>${ms.map(x=>`<tr><td><b>${esc(x.team_a)} vs ${esc(x.team_b)}</b><br><span class="muted">${esc(x.league||"")} · ${fmt(x.kickoff)}</span></td><td>${esc(x.market)}${x.pick?" · "+esc(x.pick):""}</td><td class="r">${x.odds.toFixed(2)}</td><td>${pill(x.result)}</td></tr>`).join("")}<tr class="tot"><td colspan="2">Total odds</td><td class="r">${t.total_odds.toFixed(2)}</td><td>${pill(t.result||"pending")}</td></tr></tbody></table></div><a class="more" href="#/tip/${t.id}">Fungua mkeka kamili ${IC.arrow}</a></div>`;
   return `<div class="sw"><article class="slip in ${rs}${t.locked?" locked":""}" style="--i:${Math.min(i,8)}" role="button" tabindex="0" aria-expanded="false" onkeydown="if(event.key==='Enter')this.click()" onclick="slipTap(this,${t.id},${t.locked?1:0})"><div class="main">
   <div class="top"><span>${t.locked?"Premium":esc(lg[0]||"Mkeka")+(lg.length>1?" +"+(lg.length-1):"")}</span>${t.is_free?'<span class="pill free">Bure</span>':pill(t.result)}</div>
   <h3>${esc(t.title)}</h3>
-  ${t.locked?`<div class="lockrow">${IC.lock}<span>Mechi zimefungwa</span>${t.coin_price?`<span class="cp">${COIN} ${t.coin_price}</span>`:'<span class="cp">Premium</span>'}</div>`
+  ${t.locked?`<div class="lockrow">${IC.lock}<span>${t.closed?"Mauzo yamefungwa":"Mechi zimefungwa"}</span>${t.closed?"":t.coin_price?`<span class="cp">${COIN} ${t.coin_price}</span>`:'<span class="cp">Premium</span>'}</div>`
   :m?`<div class="pv"><span class="tbs">${av(m.team_a)}${av(m.team_b)}</span><span class="t">${esc(m.team_a)} vs ${esc(m.team_b)}${ms.length>1?` <b>+${ms.length-1}</b>`:""}</span></div>`:""}
   <div class="legs">${legs}<span class="muted">${t.match_count} mechi · ${fmtD(t.tip_date)}</span></div></div>
   <div class="stub"><small class="k">ODDS</small><span class="o">${t.total_odds.toFixed(2)}</span><small class="s">${sub}</small></div></article>${tb}</div>`};
@@ -458,6 +458,7 @@ function authView(mode="login"){
 
 function lockBox(t){
   let h='<div class="lock"><b>🔒 Mkeka umefungwa</b>';
+  if(t.closed)return h+'<p class="muted" style="margin:6px 0 0">⏱ Mauzo yamefungwa. Mkeka huu haufunguliwi tena dakika 15 kabla ya mechi ya kwanza kuanza.</p></div>';
   if(!me)return h+'<p class="muted" style="margin:6px 0 12px">Ingia au jisajili ili kufungua kwa coins au Premium.</p><button onclick="location.hash=\'#/login\'">Ingia / Jisajili</button></div>';
   if(t.coin_price>0){const ok=me.coins>=t.coin_price;
     h+=`<p class="muted" style="margin:6px 0 12px">Bei: ${COIN} ${t.coin_price} · Una ${COIN} ${me.coins}</p>`+(ok?`<button onclick="unlock(${t.id})">Fungua kwa coins ${t.coin_price}</button>`:`<button onclick="location.hash='#/coins'">Nunua coins</button>`)+`<button class="ghost" style="margin-top:8px" onclick="location.hash='#/coins'">⭐ Au nunua Unlimited</button>`}
@@ -585,7 +586,7 @@ function drawTips(box){const T=AT.tips,F={all:"Zote",draft:"Draft",published:"Zi
   bindChips(box,"tf",AT,drawTips);
   const list=()=>{const qq=AT.q.trim().toLowerCase(),sh=T.filter(t=>M[AT.f](t)&&(!qq||(t.title+" "+t.matches.map(x=>x.team_a+" "+x.team_b).join(" ")).toLowerCase().includes(qq)));
    $("#tl").innerHTML=sh.length?`<div class="cards">`+sh.map((t,ti)=>`<div class="match acard in ${t.result==="won"||t.result==="lost"?t.result:""}" style="--i:${Math.min(ti,8)}"><div class="row sp"><b style="font-size:16px">${esc(t.title)}</b><span class="num" style="color:var(--ac);font-size:24px">${t.total_odds.toFixed(2)}</span></div>
-    <div class="row" style="margin:6px 0 10px"><span class="pill">${ST[t.status]}</span>${pill(t.result)}${t.coin_price?`<span class="pill free">${COIN} ${t.coin_price}</span>`:""}${t.is_free?'<span class="pill free">Bure</span>':""}<span class="muted">${fmtD(t.tip_date)}</span></div>
+    <div class="row" style="margin:6px 0 10px"><span class="pill">${ST[t.status]}</span>${pill(t.result)}${t.coin_price?`<span class="pill free">${COIN} ${t.coin_price}</span>`:""}${t.is_free?'<span class="pill free">Bure</span>':""}${t.closed&&t.status==="published"?'<span class="pill lost">Mauzo yamefungwa</span>':""}<span class="muted">${fmtD(t.tip_date)}</span></div>
     ${(t.matches||[]).map(m=>`<div class="mrow"><div class="row sp" style="gap:6px"><b>${esc(m.team_a)} vs ${esc(m.team_b)}</b><span class="muted">${esc(m.market)} @ ${m.odds.toFixed(2)}</span></div>
       <div class="rs" style="margin-top:8px">${[["pending","Subiri"],["won","Shinda"],["lost","Poteza"],["cancelled","Futa"]].map(([r,l])=>`<button class="${m.result===r?"on "+r:""}" onclick="mres(${m.id},'${r}')">${l}</button>`).join("")}</div></div>`).join("")}
     <div class="row" style="margin-top:8px">${t.status!=="published"?`<button class="sm" onclick="tst(${t.id},'published')">Chapisha</button>`:`<button class="ghost sm" onclick="tst(${t.id},'hidden')">Ficha</button>`}
@@ -637,7 +638,7 @@ function matchRow(m={},n=1){
   const d=document.createElement("div");d.className="fm";
   d.innerHTML=`<div class="fmh"><b class="mn">Mechi ${n}</b><button type="button" class="bad sm rm">Ondoa</button></div>
   <div class="grid2"><div><label>Timu A</label><input class="ta" value="${esc(m.team_a)}"></div><div><label>Timu B</label><input class="tbm" value="${esc(m.team_b)}"></div></div>
-  <div class="grid2"><div><label>Ligi</label><input class="lg" value="${esc(m.league)}"></div><div><label>Muda wa kuanza</label><input type="datetime-local" class="ko" value="${esc((m.kickoff||"").slice(0,16))}"></div></div>
+  <div class="grid2"><div><label>Ligi</label><input class="lg" value="${esc(m.league)}"></div><div><label>Muda wa kuanza (saa za Tanzania)</label><input type="datetime-local" class="ko" value="${esc((m.kickoff||"").slice(0,16))}"></div></div>
   <div class="grid2"><div><label>Soko</label><select class="mkt">${MARKETS.map(x=>`<option ${x===m.market?"selected":""}>${x}</option>`).join("")}</select></div><div><label>Odds</label><input class="od" type="number" step="0.01" min="1.01" inputmode="decimal" value="${m.odds??""}"></div></div>
   <label>Chaguo (hiari, mf. 2-1 kwa Correct Score / HT-FT)</label><input class="pik" value="${esc(m.pick)}">`;
   d.dataset.id=m.id||"";d.dataset.res=m.result||"pending";return d}
