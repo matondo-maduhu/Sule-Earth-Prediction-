@@ -99,6 +99,7 @@ def need(role):
             u = current_user()
             if not u: return err("Ingia kwanza", 401)
             if role == "admin" and u["role"] != "admin": return err("Huna ruhusa", 403)
+            if role == "member" and u["role"] == "admin": return err("Hii ni kwa watumiaji tu", 403)
             g.user = u
             return f(*a, **k)
         return w
@@ -133,6 +134,10 @@ def login():
 @need("user")
 def me():
     u = user_out(g.user)
+    if g.user["role"] == "admin":
+        u["unread"] = 0
+        u["pending_orders"] = q("select count(*) c from coin_orders where status='pending'", one=True)["c"]
+        return jsonify(user=u)
     u["unread"] = q("select count(*) c from notifications where (user_id is null or user_id=%s) and created_at > %s",
                     (g.user["id"], g.user["notif_seen_at"]), one=True)["c"]
     return jsonify(user=u)
@@ -200,17 +205,17 @@ def tips():
 
 @app.get("/api/tips/<int:tid>")
 def tip(tid):
-    u = current_user()
-    t = q("select * from tips where id=%s and status='published'", (tid,), one=True)
+    u = current_user(); adm = bool(u and u["role"] == "admin")
+    t = q("select * from tips where id=%s" + ("" if adm else " and status='published'"), (tid,), one=True)
     if not t: return err("Mkeka haupatikani", 404)
     full = can_view(u, t, unlocked_ids(u))
-    if full and u:
+    if full and u and not adm:
         q("insert into activity(user_id,action,tip_id) values(%s,'view_tip',%s)", (u["id"], tid), commit=True)
     return jsonify(tip=tip_out(t, full))
 
 # ---------- coins ----------
 @app.post("/api/tips/<int:tid>/unlock")
-@need("user")
+@need("member")
 def unlock(tid):
     u = g.user
     t = q("select * from tips where id=%s and status='published'", (tid,), one=True)
@@ -245,7 +250,7 @@ def fulfill(o, note):
         q("insert into coin_tx(user_id,amount,kind,note) values(%s,%s,'purchase',%s)", (o["user_id"], o["coins"], note))
 
 @app.get("/api/wallet")
-@need("user")
+@need("member")
 def wallet():
     u = g.user
     return jsonify(coins=u["coins"],
@@ -279,7 +284,7 @@ def settle(ext_id, ok):
     return True
 
 @app.post("/api/coins/buy")
-@need("user")
+@need("member")
 def buy():
     d = request.get_json(silent=True) or {}
     plan = d.get("plan_id") not in (None, "")
@@ -310,7 +315,7 @@ def buy():
     return jsonify(order_id=o["id"])
 
 @app.get("/api/coins/orders/<int:oid>")
-@need("user")
+@need("member")
 def order_status(oid):
     o = q("select * from coin_orders where id=%s and user_id=%s", (oid, g.user["id"]), one=True)
     if not o: return err("Ombi halipatikani", 404)
@@ -408,7 +413,8 @@ def stats():
       (select count(*) from tips where status='draft') drafts,
       (select count(*) from tips where status='published' and result='won') won,
       (select count(*) from tips where status='published' and result='lost') lost,
-      (select count(*) from activity) views,
+      (select count(*) from activity a join users x on x.id=a.user_id where x.role='user') views,
+      (select coalesce(sum(price_tzs),0) from coin_orders where status='approved') revenue,
       (select count(*) from coin_orders where status='pending') pending_orders""", one=True)
     days = [dt.date.today() - dt.timedelta(days=i) for i in range(6, -1, -1)]
     def per_day(sql):
@@ -416,7 +422,8 @@ def stats():
         return [m.get(d, 0) for d in days]
     series = {"labels": [d.isoformat() for d in days],
       "signups": per_day("select created_at::date d, count(*) c from users where role='user' and created_at >= current_date - 6 group by 1"),
-      "views": per_day("select created_at::date d, count(*) c from activity where created_at >= current_date - 6 group by 1")}
+      "views": per_day("select a.created_at::date d, count(*) c from activity a join users x on x.id=a.user_id where x.role='user' and a.created_at >= current_date - 6 group by 1"),
+      "revenue": per_day("select created_at::date d, sum(price_tzs) c from coin_orders where status='approved' and created_at >= current_date - 6 group by 1")}
     return jsonify(stats=s, series=series)
 
 @app.get("/api/admin/tips")
@@ -465,7 +472,8 @@ def match_result(mid):
 @app.get("/api/admin/users")
 @need("admin")
 def admin_users():
-    return jsonify(users=[user_out(u) for u in q("select * from users order by created_at desc limit 500")])
+    return jsonify(users=[dict(user_out(u), created_at=iso(u["created_at"])) for u in
+                          q("select * from users where id<>%s order by created_at desc limit 500", (g.user["id"],))])
 
 @app.post("/api/admin/users/<int:uid>/premium")
 @need("admin")
@@ -569,7 +577,7 @@ def adjust_coins(uid):
 def push_key(): return jsonify(key=os.environ.get("VAPID_PUBLIC_KEY") or None)
 
 @app.post("/api/push/subscribe")
-@need("user")
+@need("member")
 def push_subscribe():
     d = request.get_json(silent=True) or {}
     k = d.get("keys") or {}
@@ -582,14 +590,14 @@ def push_subscribe():
     return jsonify(ok=True)
 
 @app.post("/api/push/unsubscribe")
-@need("user")
+@need("member")
 def push_unsubscribe():
     ep = (request.get_json(silent=True) or {}).get("endpoint") or ""
     q("delete from push_subscriptions where endpoint=%s and user_id=%s", (ep, g.user["id"]), commit=True)
     return jsonify(ok=True)
 
 @app.get("/api/notifications")
-@need("user")
+@need("member")
 def notifications():
     seen = g.user["notif_seen_at"]
     rows = q("select id,title,body,url,kind,created_at from notifications where user_id is null or user_id=%s order by id desc limit 30",
@@ -598,7 +606,7 @@ def notifications():
     return jsonify(items=rows)
 
 @app.post("/api/notifications/seen")
-@need("user")
+@need("member")
 def notifications_seen():
     q("update users set notif_seen_at=now() where id=%s", (g.user["id"],), commit=True)
     return jsonify(ok=True)
@@ -615,7 +623,8 @@ def announce():
 @app.get("/api/admin/notifications")
 @need("admin")
 def admin_notifications():
-    return jsonify(items=q("select id,title,body,kind,created_at from notifications where user_id is null order by id desc limit 30"))
+    return jsonify(items=q("select id,title,body,kind,created_at from notifications where user_id is null order by id desc limit 30"),
+                   subs=q("select count(*) c from push_subscriptions", one=True)["c"])
 
 # ---------- password & user management ----------
 @app.post("/api/me/password")
