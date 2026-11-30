@@ -777,6 +777,16 @@ def change_password():
           (generate_password_hash(new), g.user["id"]), one=True, commit=True)
     return jsonify(token=make_token(u), user=user_out(u))
 
+@app.post("/api/me/delete")
+@need("user")
+def delete_me():
+    d = request.get_json(silent=True) or {}
+    if g.user["role"] == "admin": return err("Akaunti ya Admin haiwezi kufutwa hapa")
+    if not check_password_hash(g.user["password_hash"], d.get("password") or ""): return err("Nenosiri si sahihi")
+    # Tables zote zenye user_id zina ON DELETE CASCADE: oda, miamala ya coins, mikeka iliyofunguliwa, arifa, push, activity
+    q("delete from users where id=%s", (g.user["id"],), commit=True)
+    return jsonify(ok=True)
+
 def target_user(uid):
     t = q("select * from users where id=%s", (uid,), one=True)
     if not t: raise ValueError("Mtumiaji hapatikani")
